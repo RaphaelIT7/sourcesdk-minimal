@@ -1004,7 +1004,7 @@ public:
 	virtual int LastFilesystemRefresh( ) = 0;
 	virtual void AddVPKFileFromPath( const char *pPath, const char *pPathID, SearchPathAdd_t addType ) = 0;
 	virtual void GMOD_SetupDefaultPaths( const char *pszGamePath, const char *pszModPath ) = 0;
-	virtual void GMOD_FixPathCase( char *pszUnknown1, size_t nUnknown2 ) = 0;
+	virtual void GMOD_FixPathCase( char *pszPath, size_t nPathSize ) = 0;
 };
 
 //-----------------------------------------------------------------------------

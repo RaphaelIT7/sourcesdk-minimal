@@ -346,6 +346,7 @@ public:
 
 	// Sets post-processing flags (settings are copied, pointer passed to distinguish between structure versions)
 	virtual void SetPostProcessingSettings( VtfProcessingOptions const *pOptions ) = 0;
+	virtual void NormalizeTopMipLevel() = 0;
 };
 
 //-----------------------------------------------------------------------------

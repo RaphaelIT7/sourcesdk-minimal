@@ -266,6 +266,7 @@ public:
 	bool			GetPrecacheMode( void ) { return m_precache; }
 
 	CGameSaveRestoreInfo *GetGameSaveRestoreInfo()	{ return m_pGameInfo; }
+	int				ReadStringLength();
 
 private:
 	//---------------------------------

@@ -205,6 +205,12 @@ public:
 	virtual bool SupportsBorderColor( void ) const = 0;
 	virtual bool SupportsFetch4( void ) const = 0;
 
+	virtual int NumBooleanVertexShaderConstants() const = 0;
+	virtual int NumIntegerVertexShaderConstants() const = 0;
+	virtual bool UseFastZReject() const = 0;
+	virtual bool HasFastZReject() const = 0;
+	virtual bool IsDX10Card() const = 0;
+
 	inline bool ShouldAlwaysUseShaderModel2bShaders() const { return IsOpenGL(); }
 	inline bool PlatformRequiresNonNullPixelShaders() const { return IsOpenGL(); }
 };

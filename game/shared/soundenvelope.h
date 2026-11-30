@@ -74,6 +74,14 @@ public:
 	static	CSoundEnvelopeController &GetController( void );
 
 	virtual void		SoundSetCloseCaptionDuration( CSoundPatch *pSound, float flDuration ) = 0;
+	virtual bool		IsPlaying( CSoundPatch *pSound ) = 0;
+	virtual int		GetDSP( CSoundPatch *pSound ) = 0;
+	virtual void		SetDSP( CSoundPatch *pSound, int dsp ) = 0;
+	virtual void		SetSoundLevel( CSoundPatch *pSound, soundlevel_t soundLevel ) = 0;
+	virtual soundlevel_t	GetSoundLevel( CSoundPatch *pSound ) = 0;
+	virtual void		GMOD_StopAll( void ) = 0;
+	virtual void		GMOD_OnLuaObjectDeleted( CSoundPatch *pSound ) = 0;
+	virtual void		GMOD_OnEntityDeleted( int entIndex ) = 0;
 };
 
 

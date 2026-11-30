@@ -193,8 +193,8 @@ public:
 class CRefMT
 {
 public:
-	static int Increment( int *p) { return ThreadInterlockedIncrement( (long *)p ); }
-	static int Decrement( int *p) { return ThreadInterlockedDecrement( (long *)p ); }
+	static int Increment( int *p) { return ThreadInterlockedIncrement( p ); }
+	static int Decrement( int *p) { return ThreadInterlockedDecrement( p ); }
 };
 
 class CRefST

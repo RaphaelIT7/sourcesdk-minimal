@@ -16,7 +16,7 @@ public:
 	virtual void FindInDatatable( const std::string&, std::vector<LuaFindResult>&, bool ) = 0;
 	virtual void* FindFileInDatatable( const std::string&, bool, bool ) = 0;
 	virtual bool IsSingleplayer() = 0;
-	virtual void UnknownMethod() = 0; // Name in Gmod: v000000000000000000000000000oo0000000000000000fff000000000000000000000000000000000o0o
+	virtual bool IsClientLuaRestricted() = 0; // Name in Gmod: v000000000000000000000000000oo0000000000000000fff000000000000000000000000000000000o0o
 	virtual bool IsValidDirectory( const std::string& ) = 0;
 };
 

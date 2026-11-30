@@ -46,7 +46,7 @@ public:
 	virtual void HandleAnimEvent( animevent_t *pEvent );
 
 	virtual void ScriptThink();
-	virtual void *GMOD_CreateBoneFollowers( int, char const** );
+	virtual void GMOD_CreateBoneFollowers( int iNumBones, char const **pFollowerBoneNames );
 	virtual void GMOD_UpdateBoneFollowers();
 	virtual void GMOD_DestroyBoneFollowers();
 	virtual simresult_e Simulate( IPhysicsMotionController *pController, IPhysicsObject *pObject, float deltaTime, Vector &linear, AngularImpulse &angular );
@@ -55,7 +55,7 @@ public:
 	virtual void OnPhysGunDrop( CBasePlayer *pPhysGunUser, PhysGunDrop_t reason );
 	virtual QAngle PreferredCarryAngles();
 	virtual bool HasPreferredCarryAnglesForPlayer( CBasePlayer *pPlayer );
-	virtual void *GMOD_GetBoneFollowerMgr();
+	virtual CBoneFollowerManager *GMOD_GetBoneFollowerMgr();
 	virtual void ResolveFlyCollisionCustom( trace_t &trace, Vector &vecVelocity );
 	virtual void TraceAttack( const CTakeDamageInfo &info, const Vector &vecDir, trace_t *ptr, CDmgAccumulator *pAccumulator = NULL );
 

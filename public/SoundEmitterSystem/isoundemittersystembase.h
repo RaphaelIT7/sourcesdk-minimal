@@ -267,8 +267,9 @@ public:
 
 	virtual void			ReloadSoundEntriesInList( IFileList *pFilesToReload ) = 0;
 
-	// Called by either client or server to force ModShutdown and ModInit
-	virtual void			Flush() = 0;
+	virtual void			AddSoundOverride( const char *soundname, const char *scriptfile, const CSoundParametersInternal& params ) = 0;
+	virtual void			SetActorGender( char const *actormodel, gender_t gender ) = 0;
+	virtual void			GMOD_ReloadSoundScripts() = 0;
 };
 
 #ifdef _WIN32

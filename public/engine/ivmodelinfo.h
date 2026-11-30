@@ -35,6 +35,7 @@ class CPhysCollide;
 typedef unsigned short MDLHandle_t;
 class CUtlBuffer;
 class IClientRenderable;
+class INetworkStringTable;
 
 
 //-----------------------------------------------------------------------------
@@ -140,7 +141,7 @@ public:
 										QAngle const& angles, trace_t* pTrace, 
 										Vector& lighting, Vector& matColor ) = 0;
 	virtual void					GetIlluminationPoint( const model_t *model, IClientRenderable *pRenderable, Vector const& origin, 
-										QAngle const& angles, Vector* pLightingCenter ) = 0;
+										QAngle const& angles, float flScale, Vector* pLightingCenter ) = 0;
 
 	virtual int						GetModelContents( int modelIndex ) = 0;
 	virtual studiohdr_t				*GetStudiomodel( const model_t *mod ) = 0;
@@ -200,6 +201,15 @@ public:
 	// Automatically adds reference, pair with ReleaseDynamicModel.
 	virtual bool					RegisterModelLoadCallback( int modelindex, IModelLoadCallback* pCallback, bool bCallImmediatelyIfLoaded = true ) = 0;
 	virtual void					UnregisterModelLoadCallback( int modelindex, IModelLoadCallback* pCallback ) = 0;
+
+	virtual int						GetBrushSurfaceCount( const model_t *model ) const = 0;
+	virtual bool					GetBrushSurfaces( const model_t *model, int *pSurfaceIndices, unsigned int nSurfaceCount ) const = 0;
+	virtual unsigned short			*GetSurfaceVertexIndices( int surfaceIndex ) const = 0;
+	virtual Vector					*GetSurfaceVertices( int surfaceIndex, int &nVertexCount ) const = 0;
+	virtual IMaterial				*GetSurfaceMaterial( int surfaceIndex ) const = 0;
+	virtual bool					IsWaterSurface( int surfaceIndex ) const = 0;
+	virtual bool					IsSkyboxSurface( int surfaceIndex ) const = 0;
+	virtual bool					IsNoDrawSurface( int surfaceIndex ) const = 0;
 };
 
 typedef IVModelInfo IVModelInfo003;
@@ -212,6 +222,15 @@ public:
 
 	// For tools only!
 	virtual const model_t *FindOrLoadModel( const char *name ) = 0;
+};
+
+
+abstract_class IVModelInfoServer : public IVModelInfo
+{
+public:
+	virtual void OnDynamicModelsStringTableChange( int nStringIndex, const char *pString, const void *pData ) = 0;
+	virtual INetworkStringTable *GetDynamicModelStringTable() const = 0;
+	virtual int LookupPrecachedModelIndex( const char *name ) const = 0;
 };
 
 

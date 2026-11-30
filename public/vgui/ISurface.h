@@ -251,7 +251,7 @@ public:
 	};
 
 	virtual bool SetFontGlyphSet(HFont font, const char *windowsFontName, int tall, int weight, int blur, int scanlines, int flags, int nRangeMin = 0, int nRangeMax = 0) = 0;
-	virtual bool SetFontGlyphSet_Extended(HFont font, const char *windowsFontName, int tall, int weight, int blur, int scanlines, int flags, bool unknown ) = 0;
+	virtual bool SetFontGlyphSet_Extended(HFont font, const char *windowsFontName, int tall, int weight, int blur, int scanlines, int flags, bool bExtended ) = 0;
 
 	// adds a custom font file (only supports true type font files (.ttf) for now)
 	virtual bool AddCustomFontFile(const char *fontName, const char *fontFileName) = 0;

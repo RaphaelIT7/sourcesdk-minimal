@@ -20,6 +20,9 @@
 #include "rope.h"
 #include "rope_shared.h"
 #include "physics_bone_follower.h"
+#include "vehicle_base.h"
+#include "npc_vehicledriver.h"
+#include "igamemovement.h"
 
 #define CRANE_EXTENSION_RATE_MAX	0.01
 #define CRANE_TURN_RATE_MAX			1.2

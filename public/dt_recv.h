@@ -210,8 +210,8 @@ public:
 
 private:
 
-	bool			m_bInitialized;
 	bool			m_bInMainList;
+	bool			m_bInitialized;
 };
 
 

@@ -50,7 +50,7 @@ class IShader;
 class IVertexTexture;
 class IMorph;
 class IMatRenderContext;
-class ICallQueue;
+class CMatCallQueue;
 struct MorphWeight_t;
 class IFileList;
 
@@ -1038,7 +1038,7 @@ public:
 	// Contains context in so it can make decisions (i.e. if it's a model, ignore certain cheat parameters)
 	virtual IMaterial *			FindMaterialEx( char const* pMaterialName, const char *pTextureGroupName, int nContext, bool complain = true, const char *pComplainPrefix = NULL ) = 0;
 
-#ifdef DX_TO_GL_ABSTRACTION
+#if defined( DX_TO_GL_ABSTRACTION ) || defined( POSIX )
 	virtual void				DoStartupShaderPreloading( void ) = 0;
 #endif	
 
@@ -1047,7 +1047,7 @@ public:
 	virtual bool				GMOD_IsMaterialMissing( const char* pMaterialName ) = 0;
 	virtual IMaterial*			GMOD_GetErrorMaterial( void ) = 0;
 	virtual void				GMOD_MarkMissing( const char* pMaterialName ) = 0;
-	virtual void				GMOD_ClearMissing( bool unknown ) = 0;
+	virtual void				GMOD_ClearMissing( bool bReloadMaterials ) = 0;
 
 	// creates a texture suitable for use with materials from a raw stream of bits.
 	// The bits will be retained by the material system and can be freed upon return.
@@ -1056,12 +1056,19 @@ public:
 	// creates a texture suitable for use with materials from a raw stream of bits.
 	// The bits will be retained by the material system and can be freed upon return.
 	virtual ITexture*			CreateNamedTextureFromBitsEx( const char* pName, const char *pTextureGroupName, int w, int h, int mips, ImageFormat fmt, int srcBufferSize, byte* srcBits, int nFlags ) = 0;
+
+	virtual void				GMOD_SetLightmapScale( char nScale ) = 0;
 };
 
 
 //-----------------------------------------------------------------------------
 // 
 //-----------------------------------------------------------------------------
+struct LightCube_t
+{
+	Vector4D m_Color[6];
+};
+
 abstract_class IMatRenderContext
 {
 public:
@@ -1098,7 +1105,7 @@ public:
 	virtual void				SetLight( int lightNum, const LightDesc_t& desc ) = 0;
 
 	// The faces of the cube are specified in the same order as cubemap textures
-	virtual void				SetAmbientLightCube( Vector4D cube[6] ) = 0;
+	virtual void				SetAmbientLightCube( const LightCube_t &cube ) = 0;
 
 	// Blit the backbuffer to the framebuffer texture
 	virtual void				CopyRenderTargetToTexture( ITexture *pTexture ) = 0;
@@ -1414,7 +1421,8 @@ public:
 	virtual void EndBatch() = 0;
 
 	// Raw access to the call queue, which can be NULL if not in a queued mode
-	virtual ICallQueue *GetCallQueue() = 0;
+	// RaphaelIT7: Note on GMod - it was switched from having the internal CCallQueueExtrernal wrapper to just directly returning the CMatCallQueue
+	virtual CMatCallQueue *GetCallQueue() = 0;
 
 	// Returns the world-space camera position
 	virtual void GetWorldSpaceCameraPosition( Vector *pCameraPos ) = 0;
@@ -1522,6 +1530,7 @@ public:
 	virtual void GMOD_FlushQueue() = 0;
 	virtual void OverrideBlend( bool bOverrideEnable, bool bUseSeparateAlpha, int iSrcBlend, int iDestBlend, int iBlendFunc ) = 0;
 	virtual void OverrideBlendSeparateAlpha( bool bOverrideEnable, bool bUseSeparateAlpha, int iSrcBlend, int iDestBlend, int iBlendFunc ) = 0;
+	virtual float GetFogMaxDensity() = 0;
 };
 
 template< class E > inline E* IMatRenderContext::LockRenderDataTyped( int nCount, const E* pSrcData )
@@ -1769,7 +1778,7 @@ private:
 //-----------------------------------------------------------------------------
 
 #ifdef MATERIAL_SYSTEM_DEBUG_CALL_QUEUE
-#include "tier1/callqueue.h"
+#include "materialsystem/matcallqueue.h"
 #include "tier1/fmtstr.h"
 static void DoMatSysQueueMark( IMaterialSystem *pMaterialSystem, const char *psz )
 {

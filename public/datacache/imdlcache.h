@@ -228,7 +228,7 @@ public:
 	// Finish all pending async operations
 	virtual void FinishPendingLoads() = 0;
 
-	virtual vcollide_t *GetVCollideEx( MDLHandle_t handle, bool synchronousLoad = true ) = 0;
+	virtual vcollide_t *GetVCollideEx( MDLHandle_t handle, bool synchronousLoad = true, float flScale = 1.0f ) = 0;
 	virtual bool GetVCollideSize( MDLHandle_t handle, int *pVCollideSize ) = 0;
 
 	virtual bool GetAsyncLoad( MDLCacheDataType_t type ) = 0;

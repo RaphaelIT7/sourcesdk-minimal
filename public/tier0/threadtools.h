@@ -269,6 +269,23 @@ PLATFORM_INTERFACE int64 ThreadInterlockedCompareExchange64( int64 volatile *, i
 PLATFORM_INTERFACE int64 ThreadInterlockedExchange64( int64 volatile *, int64 value ) NOINLINE;
 PLATFORM_INTERFACE bool ThreadInterlockedAssignIf64(volatile int64 *pDest, int64 value, int64 comperand ) NOINLINE;
 
+#if defined( POSIX )
+inline unsigned ThreadInterlockedExchangeSubtract( unsigned volatile *p, unsigned value )	{ return __sync_fetch_and_sub( p, value ); }
+inline unsigned ThreadInterlockedIncrement( unsigned volatile *p )	{ return __sync_add_and_fetch( p, 1 ); }
+inline unsigned ThreadInterlockedDecrement( unsigned volatile *p )	{ return __sync_sub_and_fetch( p, 1 ); }
+inline unsigned ThreadInterlockedExchange( unsigned volatile *p, unsigned value )	{ return __atomic_exchange_n( p, value, __ATOMIC_SEQ_CST ); }
+inline unsigned ThreadInterlockedExchangeAdd( unsigned volatile *p, unsigned value )	{ return __sync_fetch_and_add( p, value ); }
+inline unsigned ThreadInterlockedCompareExchange( unsigned volatile *p, unsigned value, unsigned comperand )	{ return __sync_val_compare_and_swap( p, comperand, value ); }
+inline bool ThreadInterlockedAssignIf( unsigned volatile *p, unsigned value, unsigned comperand )	{ return __sync_bool_compare_and_swap( p, comperand, value ); }
+
+inline int ThreadInterlockedExchangeSubtract( int volatile *p, int value )	{ return __sync_fetch_and_sub( p, value ); }
+inline int ThreadInterlockedIncrement( int volatile *p )	{ return __sync_add_and_fetch( p, 1 ); }
+inline int ThreadInterlockedDecrement( int volatile *p )	{ return __sync_sub_and_fetch( p, 1 ); }
+inline int ThreadInterlockedExchange( int volatile *p, int value )	{ return __atomic_exchange_n( p, value, __ATOMIC_SEQ_CST ); }
+inline int ThreadInterlockedExchangeAdd( int volatile *p, int value )	{ return __sync_fetch_and_add( p, value ); }
+inline int ThreadInterlockedCompareExchange( int volatile *p, int value, int comperand )	{ return __sync_val_compare_and_swap( p, comperand, value ); }
+inline bool ThreadInterlockedAssignIf( int volatile *p, int value, int comperand )	{ return __sync_bool_compare_and_swap( p, comperand, value ); }
+#else
 inline unsigned ThreadInterlockedExchangeSubtract( unsigned volatile *p, unsigned value )	{ return ThreadInterlockedExchangeAdd( (long volatile *)p, value ); }
 inline unsigned ThreadInterlockedIncrement( unsigned volatile *p )	{ return ThreadInterlockedIncrement( (long volatile *)p ); }
 inline unsigned ThreadInterlockedDecrement( unsigned volatile *p )	{ return ThreadInterlockedDecrement( (long volatile *)p ); }
@@ -284,6 +301,7 @@ inline int ThreadInterlockedExchange( int volatile *p, int value )	{ return Thre
 inline int ThreadInterlockedExchangeAdd( int volatile *p, int value )	{ return ThreadInterlockedExchangeAdd( (long volatile *)p, value ); }
 inline int ThreadInterlockedCompareExchange( int volatile *p, int value, int comperand )	{ return ThreadInterlockedCompareExchange( (long volatile *)p, value, comperand ); }
 inline bool ThreadInterlockedAssignIf( int volatile *p, int value, int comperand )	{ return ThreadInterlockedAssignIf( (long volatile *)p, value, comperand ); }
+#endif
 
 //-----------------------------------------------------------------------------
 // Access to VTune thread profiling
@@ -478,17 +496,17 @@ public:
 	bool operator==( T rhs ) const	{ return ( m_value == rhs ); }
 	bool operator!=( T rhs ) const	{ return ( m_value != rhs ); }
 
-	T operator++()					{ return (T)ThreadInterlockedIncrement( (long *)&m_value ); }
+	T operator++()					{ return (T)ThreadInterlockedIncrement( &m_value ); }
 	T operator++(int)				{ return operator++() - 1; }
 
-	T operator--()					{ return (T)ThreadInterlockedDecrement( (long *)&m_value ); }
+	T operator--()					{ return (T)ThreadInterlockedDecrement( &m_value ); }
 	T operator--(int)				{ return operator--() + 1; }
 
-	bool AssignIf( T conditionValue, T newValue )	{ return ThreadInterlockedAssignIf( (long *)&m_value, (long)newValue, (long)conditionValue ); }
+	bool AssignIf( T conditionValue, T newValue )	{ return ThreadInterlockedAssignIf( &m_value, newValue, conditionValue ); }
 
-	T operator=( T newValue )		{ ThreadInterlockedExchange((long *)&m_value, newValue); return m_value; }
+	T operator=( T newValue )		{ ThreadInterlockedExchange( &m_value, newValue ); return m_value; }
 
-	void operator+=( T add )		{ ThreadInterlockedExchangeAdd( (long *)&m_value, (long)add ); }
+	void operator+=( T add )		{ ThreadInterlockedExchangeAdd( &m_value, add ); }
 	void operator-=( T subtract )	{ operator+=( -subtract ); }
 	void operator*=( T multiplier )	{ 
 		T original, result; 
@@ -1301,7 +1319,7 @@ protected:
 	// override it and we don't want to change the vtable from the published SDK version.
 	void Cleanup();
 
-	virtual bool WaitForCreateComplete( CThreadEvent *pEvent );
+	bool WaitForCreateComplete( CThreadEvent *pEvent );
 
 	// "Virtual static" facility
 	typedef unsigned (__stdcall *ThreadProc_t)( void * );

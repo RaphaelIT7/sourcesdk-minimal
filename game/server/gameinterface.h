@@ -50,7 +50,7 @@ public:
 	// Anything this game .dll wants to add to the bug reporter text (e.g., the entity/model under the picker crosshair)
 	//  can be added here
 	virtual void			GetBugReportInfo( char *buf, int buflen ) OVERRIDE;
-	virtual void			NetworkIDValidated( const char *pszUserName, const char *pszNetworkID ) OVERRIDE;
+	virtual void			NetworkIDValidated( const char *pszUserName, const char *pszNetworkID, uint64 ownerSteamID64 ) OVERRIDE;
 
 	// The client has submitted a keyvalues command
 	virtual void			ClientCommandKeyValues( edict_t *pEntity, KeyValues *pKeyValues ) OVERRIDE;
@@ -58,7 +58,7 @@ public:
 	// Notify that the player is spawned
 	virtual void			ClientSpawned( edict_t *pPlayer ) OVERRIDE;
 
-	virtual void			GMOD_ReceiveClientMessage( int unknown, edict_t* pPlayer, bf_read* msg, int unknown2 ) OVERRIDE;
+	virtual void			GMOD_ReceiveClientMessage( int userID, edict_t* pPlayer, bf_read* msg, int bits ) OVERRIDE;
 	virtual void			GMOD_ClientConnected( int userID ) OVERRIDE;
 	virtual void 			GMOD_SentClientStringTables( int userID ) OVERRIDE;
 
@@ -146,7 +146,7 @@ public:
 	virtual const char *GetServerBrowserMapOverride() OVERRIDE;
 	virtual const char *GetServerBrowserGameData() OVERRIDE;
 
-	virtual bool 			GMOD_CheckPassword( unsigned long long, char const*, char const*, char const*, char const*, char *, uint ) OVERRIDE;
+	virtual bool 			GMOD_CheckPassword( uint64 steamID64, char const *ipAddress, char const *serverPassword, char const *clientPassword, char const *name, char *rejectionMessage, uint rejectionMessageLen ) OVERRIDE;
 	virtual void 			GMOD_ClientSignOnStateChanged( int userID, int oldState, int newState ) OVERRIDE;
 	virtual void 			GMOD_OnAllSoundsStoppedSV() OVERRIDE;
 	virtual void 			GMOD_OnStringTablesRemoved() OVERRIDE;

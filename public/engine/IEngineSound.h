@@ -117,6 +117,8 @@ public:
 	virtual void	PrecacheSentenceGroup( const char *pGroupName ) = 0;
 	virtual void	NotifyBeginMoviePlayback() = 0;
 	virtual void	NotifyEndMoviePlayback() = 0;
+	virtual void	RegisterSound( const char *pSample, char *pOutFileName, int nOutFileNameSize, float flVolume, int iFlags ) = 0;
+	virtual bool	IsSoundRegistered( const char *pSample ) = 0;
 };
 
 

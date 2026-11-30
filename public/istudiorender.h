@@ -344,7 +344,7 @@ public:
 	// Add decals to a decal list by doing a planar projection along the ray
 	// The BoneToWorld matrices must be set before this is called
 	virtual void AddDecal( StudioDecalHandle_t handle, studiohdr_t *pStudioHdr, matrix3x4_t *pBoneToWorld, 
-		const Ray_t & ray, const Vector& decalUp, IMaterial* pDecalMaterial, float radius, int body, bool noPokethru = false, int maxLODToDecal = ADDDECAL_TO_ALL_LODS ) = 0;
+		const Ray_t & ray, const Vector& decalUp, IMaterial* pDecalMaterial, float radius, int body, bool noPokethru, int maxLODToDecal, float flWidth, float flHeight ) = 0;
 
 	// Compute the lighting at a point and normal
 	virtual void ComputeLighting( const Vector* pAmbient, int lightCount,
@@ -376,6 +376,12 @@ public:
 	virtual int GetMaterialListFromBodyAndSkin( MDLHandle_t studio, int nSkin, int nBody, int nCountOutputMaterials, IMaterial** ppOutputMaterials ) = 0;
 	// draw an array of models with the same state
 	virtual void DrawModelArray( const DrawModelInfo_t &drawInfo, int arrayCount, model_array_instance_t *pInstanceData, int instanceStride, int flags = STUDIORENDER_DRAW_ENTIRE_MODEL ) = 0;
+
+	virtual void GMOD_ModelMaterialOverride( IMaterial *pMaterial ) = 0;
+	virtual void GMOD_ForcedMaterialOverrideByIndex( int nIndex, IMaterial *pMaterial, char bEnable ) = 0;
+	virtual void GMOD_ResetMaterialOverridesByIndex() = 0;
+	virtual void GMOD_MeshOverrideCount( int nCount ) = 0;
+	virtual void GMOD_MeshOverride( int nIndex, IMesh *pMesh, IMaterial *pMaterial, VMatrix matrix ) = 0;
 };
 
 extern IStudioRender *g_pStudioRender;

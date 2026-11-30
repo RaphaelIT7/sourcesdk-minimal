@@ -59,7 +59,7 @@ public:
 	void PacketEnd( void );
 	
 	void FileReceived( const char *fileName, unsigned int transferID );
-	void FileRequested( RequestFile_t requestFile, unsigned int transferID, unsigned int transferID );
+	void FileRequested( RequestFile_t requestType, unsigned int requestValue, unsigned int transferID );
 	void FileDenied( unsigned int transferID );
 	void FileSent( const char *fileName, unsigned int transferID );
 	

@@ -35,10 +35,13 @@ public:
 		const QAngle &weaponAngles = vec3_angle,
 		float weaponRange = 0.0f ) = 0;
 	virtual void	FinishLagCompensation( CBasePlayer *player ) = 0;
+	virtual bool	IsCurrentlyDoingLagCompensation() const = 0;
 
 	// Mappers can flag certain additional entities to lag compensate, this handles them
 	virtual void	AddAdditionalEntity( CBaseEntity *pEntity ) = 0;
 	virtual void	RemoveAdditionalEntity( CBaseEntity *pEntity ) = 0;
+	virtual bool	IsInLagCompensation( CBasePlayer *player ) = 0;
+	virtual bool	IsAdditionalEntity( CBaseEntity *pEntity ) = 0;
 };
 
 extern ILagCompensationManager *lagcompensation;

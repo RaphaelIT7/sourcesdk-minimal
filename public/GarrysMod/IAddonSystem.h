@@ -53,27 +53,27 @@ public:
 	struct UGCInfo
 	{
 		std::string title;
-		std::string file;
-		std::string placeholder1;
+		std::string tags;
+		uint32_t timeadded;
 		uint64_t wsid;
 		uint64_t creator;
-		uint32_t pubdate;
+		uint8_t addonType;
 	};
 
 	struct AddonSource
 	{
-		AddonSource( int unknown ) : m_UnknownValue(unknown)
+		AddonSource( int nSource ) : m_Source(nSource)
 		{
 		
 		}
 
 		bool operator==(const AddonSource& other) const
 		{
-			return m_UnknownValue == other.m_UnknownValue;
+			return m_Source == other.m_Source;
 		}
 
-		int m_UnknownValue;
-	}; // unknown
+		int m_Source;
+	};
 
 	virtual void Clear() = 0;
 	virtual void Refresh() = 0;
@@ -83,7 +83,7 @@ public:
 	virtual void Save() = 0;
 	virtual const std::list<IAddonSystem::Information> &GetList() const = 0;
 	virtual const std::list<IAddonSystem::UGCInfo> &GetUGCList() const = 0;
-	virtual void ScanForSubscriptions( const char *unknown1, bool unknown2 ) = 0;
+	virtual void ScanForSubscriptions( const char *pszCollectionID, bool bHasWorkshopID ) = 0;
 	virtual void Think() = 0;
 	virtual void SetDownloadNotify( IAddonDownloadNotification *pDownloadNotify ) = 0;
 	virtual IAddonDownloadNotification *Notify() = 0;

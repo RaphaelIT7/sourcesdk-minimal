@@ -24,6 +24,8 @@
 
 extern ConVar g_debug_doors;
 
+struct Extent; // From nav.h
+
 struct opendata_t
 {
 	Vector vecStandPos;		// Where the NPC should stand.
@@ -56,7 +58,6 @@ public:
 	inline bool IsDoorOpening();
 	inline bool IsDoorClosed();
 	inline bool IsDoorClosing();
-	inline bool IsDoorLocked();
 	inline bool IsDoorBlocked() const;
 	inline bool IsNPCOpening(CAI_BaseNPC *pNPC);
 	inline bool IsPlayerOpening();
@@ -68,11 +69,14 @@ public:
 
 	// Implement these in your leaf class.
 	// {
+	virtual bool IsAbleToCloseAreaPortals() const { return true; }
+	virtual bool IsDoorLocked();
 	virtual bool DoorCanClose( bool bAutoClose ) { return true; }
 	virtual bool DoorCanOpen( void ) { return true; }
 
 	virtual void GetNPCOpenData(CAI_BaseNPC *pNPC, opendata_t &opendata) = 0;
 	virtual float GetOpenInterval(void) = 0;
+	virtual void ComputeDoorExtent( Extent *extent, unsigned int mask ) = 0;
 	// }
 
 protected:
@@ -103,11 +107,13 @@ private:
 
 	// Implement these in your leaf class.
 	// {
-	// Called when the door becomes fully open.
-	virtual void OnDoorOpened() {}
+	virtual void CalcDoorSounds();
 
 	// Called when the door becomes fully closed.
 	virtual void OnDoorClosed() {}
+
+	// Called when the door becomes fully open.
+	virtual void OnDoorOpened() {}
 
 	// Called to tell the door to start opening.
 	virtual void BeginOpening(CBaseEntity *pOpenAwayFrom) = 0;
@@ -123,6 +129,8 @@ private:
 	
 	// Called to send the door instantly to its spawn positions.
 	virtual void DoorTeleportToSpawnPosition() = 0;
+	virtual void Lock();
+	virtual void Unlock();
 	// }
 
 private:
@@ -137,9 +145,6 @@ private:
 	void DoorOpenMoveDone();
 	void DoorCloseMoveDone();
 	void DoorAutoCloseThink();
-
-	void Lock();
-	void Unlock();
 
 	void Use(CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value);
 	void OnUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
@@ -168,7 +173,6 @@ private:
 
 	void SetMaster( CBasePropDoor *pMaster ) { m_hMaster = pMaster; }
 
-	void CalcDoorSounds();
 	// }
 
 	int		m_nHardwareType;
@@ -243,7 +247,7 @@ bool CBasePropDoor::IsDoorClosing()
 	return m_eDoorState == DOOR_STATE_CLOSING;
 }
 
-bool CBasePropDoor::IsDoorLocked()
+inline bool CBasePropDoor::IsDoorLocked()
 {
 	return m_bLocked;
 }

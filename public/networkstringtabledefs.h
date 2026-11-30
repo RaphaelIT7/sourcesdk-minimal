@@ -56,6 +56,8 @@ public:
 
 	// Callbacks
 	virtual void			SetStringChangedCallback( void *object, pfnStringChanged changeFunc ) = 0;
+	virtual void			Dump( bool bHeaderOnly ) = 0;
+	virtual void			Lock( bool bLock ) = 0;
 };
 
 class INetworkStringTableContainer

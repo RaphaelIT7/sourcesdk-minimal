@@ -186,6 +186,12 @@ public:
 
 	// Walks bsp to find the leaf containing the specified point
 	virtual int GetLeafContainingPoint( const Vector &ptTest ) = 0;
+
+	virtual void	HandleEntityToCollideable( IHandleEntity *pEntity, ICollideable **ppCollideable, char const **ppszName ) = 0;
+	virtual ICollideable *GetWorldCollideable() = 0;
+	virtual void	SetTraceEntity( ICollideable *pCollide, trace_t *pTrace ) = 0;
+	virtual int		SpatialPartitionMask() const = 0;
+	virtual int		SpatialPartitionTriggerMask() const = 0;
 };
 
 

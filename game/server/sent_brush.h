@@ -24,7 +24,7 @@ public:
 	virtual bool PassesTriggerFilters(CBaseEntity *pOther);
 
 	virtual void ScriptThink();
-	virtual void doKeyValue( char const*, char const* );
+	void doKeyValue( char const*, char const* );
 
 	CNetworkVarEmbedded( CScriptedEntity, m_ScriptedEntity );
 };

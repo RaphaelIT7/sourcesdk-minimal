@@ -211,6 +211,11 @@ public:
 	virtual void ReportStats( const char *pFileName ) = 0;
 
 	virtual void InstallQueryCallback( IPartitionQueryCallback *pCallback ) = 0;
+
+	virtual void Init( const Vector &vecMins, const Vector &vecMaxs ) = 0;
+	virtual void DrawDebugOverlays() = 0;
+	virtual void InsertIntoTree( SpatialPartitionHandle_t handle, const Vector &vecMins, const Vector &vecMaxs ) = 0;
+	virtual void RemoveFromTree( SpatialPartitionHandle_t handle ) = 0;
 };
 
 #endif

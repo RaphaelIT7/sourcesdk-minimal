@@ -398,7 +398,7 @@ private:
 	virtual void				Init();
 
 	// RaphaelIT7: Important! This is used by the client for some important checks! You will crash without!
-	virtual int GetFlags() { return m_pParent->m_nFlags; }
+	virtual int GetFlags() const { return m_pParent->m_nFlags; }
 private:
 
 	// This either points to "this" or it points to the original declaration of a ConVar.
@@ -436,7 +436,7 @@ private:
 	// Call this function when ConVar changes
 	FnChangeCallback_t			m_fnChangeCallback;
 
-	CUtlString m_unknown;
+	CUtlString m_strCallbackOldValue;
 
 public:
 	inline void SetLocalDLLIdentifier( CVarDLLIdentifier_t id ) { m_iIdentifier = id; }

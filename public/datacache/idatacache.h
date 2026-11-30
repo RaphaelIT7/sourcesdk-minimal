@@ -178,6 +178,8 @@ enum DataCacheAddFlags_t
 abstract_class IDataCacheSection
 {
 public:
+	virtual ~IDataCacheSection() {}
+
 	//--------------------------------------------------------
 
 	virtual IDataCache *GetSharedCache() = 0;

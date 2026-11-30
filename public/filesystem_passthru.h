@@ -260,7 +260,7 @@ public:
 	virtual int LastFilesystemRefresh( ) OVERRIDE { return m_pFileSystemPassThru->LastFilesystemRefresh( ); }
 	virtual void AddVPKFileFromPath( const char* pPath, const char* pPathID, SearchPathAdd_t addType ) OVERRIDE { m_pFileSystemPassThru->AddVPKFileFromPath( pPath, pPathID, addType ); }
 	virtual void GMOD_SetupDefaultPaths( const char *pszGamePath, const char *pszModPath ) OVERRIDE { m_pFileSystemPassThru->GMOD_SetupDefaultPaths( pszGamePath, pszModPath ); }
-	virtual void GMOD_FixPathCase( char *pszUnknown1, size_t nUnknown2 ) OVERRIDE { m_pFileSystemPassThru->GMOD_FixPathCase( pszUnknown1, nUnknown2 ); }
+	virtual void GMOD_FixPathCase( char *pszPath, size_t nPathSize ) OVERRIDE { m_pFileSystemPassThru->GMOD_FixPathCase( pszPath, nPathSize ); }
 
 protected:
 	IFileSystem *m_pFileSystemPassThru;

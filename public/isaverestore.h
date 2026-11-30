@@ -302,6 +302,8 @@ public:
 	// Back door to support somewhat awkward ownership of game save/restore data
 	virtual CGameSaveRestoreInfo *GetGameSaveRestoreInfo() = 0;
 
+	virtual int		ReadStringLength() = 0;
+
 protected:
 	virtual ~IRestore() {};
 };

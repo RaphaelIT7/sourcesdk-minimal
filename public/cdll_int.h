@@ -569,8 +569,8 @@ public:
 	virtual const char *GMOD_TranslateAlias( const char *cmd ) = 0;
 	virtual void GMOD_R_StudioInitLightingCache() = 0;
 	virtual int PrecacheSentenceFile( const char* pFileName ) = 0;
-	virtual float GetPlayerVoiceVolume( unsigned long long unknown ) = 0;
-	virtual void SetPlayerVoiceVolume( unsigned long long unknown, float volume ) = 0;
+	virtual float GetPlayerVoiceVolume( unsigned long long steamID64 ) = 0;
+	virtual void SetPlayerVoiceVolume( unsigned long long steamID64, float volume ) = 0;
 	virtual bool NET_IsHostLocal( const char* pHostName ) = 0;
 	virtual bool IsDedicatedServer() = 0;
 

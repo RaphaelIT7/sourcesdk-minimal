@@ -153,7 +153,7 @@ public:
 	virtual void		Client_OnServerModelStateChanged( model_t *pModel, bool bServerLoaded ) = 0;
 	
 	virtual MDLHandle_t GMOD_LoadModel( const char* pModel ) = 0;
-	virtual void		GMOD_ReloadModels( bool ) = 0;
+	virtual void		GMOD_ReloadModels( bool bRemoveEntries ) = 0;
 };
 
 extern IModelLoader *modelloader;

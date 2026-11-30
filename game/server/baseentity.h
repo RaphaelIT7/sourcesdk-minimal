@@ -24,6 +24,7 @@
 
 class CDamageModifier;
 class CDmgAccumulator;
+class CBoneFollowerManager;
 
 struct CSoundParameters;
 
@@ -1893,10 +1894,10 @@ public:
 	virtual bool GMOD_ShouldPreventTransmitToPlayer( CBasePlayer * );
 	virtual void GMOD_SetShouldPreventTransmitToPlayer( CBasePlayer *, bool );
 	virtual void *Lua_GetLuaClass();
-	virtual void *GMOD_CreateBoneFollowers( int, char const** );
+	virtual void GMOD_CreateBoneFollowers( int iNumBones, char const **pFollowerBoneNames );
 	virtual void GMOD_UpdateBoneFollowers();
 	virtual void GMOD_DestroyBoneFollowers();
-	virtual void *GMOD_GetBoneFollowerMgr();
+	virtual CBoneFollowerManager *GMOD_GetBoneFollowerMgr();
 
 public:
 	char m_strOverrideMaterial[256];

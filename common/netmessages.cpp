@@ -1988,20 +1988,23 @@ const char* SVC_GMod_ServerToClient::ToString() const
 
 bool CLC_GMod_ClientToServer::ReadFromBuffer( bf_read &buffer )
 {
-	// ToDo
-	return !buffer.IsOverflowed();
+	m_nLength = buffer.ReadUBitLong( 20 );
+	m_nType = buffer.PeekUBitLong( 8 );
+	m_DataIn = buffer;
+
+	return buffer.SeekRelative( m_nLength );
 }
 
 bool CLC_GMod_ClientToServer::WriteToBuffer( bf_write &buffer )
 {
-	// ToDo
-	return !buffer.IsOverflowed();
+	buffer.WriteUBitLong( GetType(), NETMSG_TYPE_BITS );
+	buffer.WriteUBitLong( m_nLength, 20 );
+
+	return buffer.WriteBits( m_DataOut.GetData(), m_nLength );
 }
 
 const char* CLC_GMod_ClientToServer::ToString() const
 {
-	//char s_text[8];
-	//V_snprintf(s_text, sizeof(s_text), "boobies");
-
-	return "boobies";
+	Q_snprintf( s_text, sizeof(s_text), "GMod_ClientToServer (%i bytes, type %i)", ( m_nLength + 7 ) >> 3, m_nType );
+	return s_text;
 }

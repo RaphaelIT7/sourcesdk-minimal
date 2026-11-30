@@ -24,9 +24,6 @@
 #include "tier1/utlmap.h"
 #include "tier1/checksum_md5.h"
 
-#include "sdk_backports.h"
-#include <atomic>
-
 // RaphaelIT7: GMod doesn't use this
 // #define VPK_ENABLE_SIGNING
 
@@ -206,7 +203,7 @@ struct CachedVPKRead_t
 		m_idxLRU = -1;
 		m_hMD5RequestHandle= 0;
 		m_cFailedHashes = 0;
-		BitwiseClear(m_md5Value);
+		memset( &m_md5Value, 0, sizeof( m_md5Value ) );
 	}
 	int m_nPackFileNumber;	// identifier
 	int m_nFileFraction;	// identifier
@@ -248,8 +245,8 @@ public:
 	void RetryAllBadCacheLines();
 
 
-	// cache 64 MiB total
-	static constexpr inline int k_nCacheBuffersToKeep = 8;
+	// cache 4 MiB total
+	static constexpr inline int k_nCacheBuffersToKeep = 4;
 	static constexpr inline int k_cubCacheBufferSize = 0x00100000; // 1MiB
 	static constexpr inline int k_nCacheBufferMask = 0x7FF00000;
 
@@ -261,9 +258,8 @@ public:
 
 	// current items in the cache
 	int m_cItemsInCache;
-	unsigned short m_rgCurrentCacheIndex[k_nCacheBuffersToKeep];
-	// dimhotepus: atomic_uint -> atomic_ullong as former overflows in 49.7 days.
-	std::atomic_ullong m_rgLastUsedTime[k_nCacheBuffersToKeep];
+	int m_rgCurrentCacheIndex[k_nCacheBuffersToKeep];
+	unsigned int m_rgLastUsedTime[k_nCacheBuffersToKeep];
 
 	CPackedStore *m_pPackedStore;
 	IBaseFileSystem *m_pFileSystem;
@@ -280,10 +276,10 @@ public:
 	int m_cFileResultsDifferent;
 };
 
-class CPackedStore : public CAlignedNewDelete<16>
+class CPackedStore
 {
 public:
-	CPackedStore( char const *pFileBasename, char *pszFName, intp fnameSize, IBaseFileSystem *pFS, bool bOpenForWrite = false );
+	CPackedStore( char const *pFileBasename, char *pszFName, IBaseFileSystem *pFS, bool bOpenForWrite = false );
 
 	void RegisterFileTracker( IThreadedFileMD5Processor *pFileTracker ) { m_pFileTracker = pFileTracker; m_PackedStoreReadCache.m_pFileTracker = pFileTracker; }
 
@@ -295,6 +291,10 @@ public:
 
 	/// Remove the specified file from the directory.  Returns true if removed, false if not found
 	bool RemoveFileFromDirectory( const char *pszName );
+
+	// GMod - A fast path used by CBaseFileSysem::IsDirectory
+	// This was probably added because of https://github.com/Facepunch/garrysmod-issues/issues/5674
+	bool DirectoryEntryExists( const char *pszPath );
 
 	/// Add file, writing file data to the end
 	/// of the current chunk
@@ -460,10 +460,13 @@ private:
 
 	// For cache-ing directory and contents data
 	CUtlStringList m_directoryList; // The index of this list of directories...
-	CUtlMap<intp, CUtlStringList*, intp> m_dirContents; // ...is the key to this map of filenames
+	CUtlMap<intp, CUtlStringList*> m_dirContents; // ...is the key to this map of filenames
 	void BuildFindFirstCache();
 
 	bool InternalRemoveFileFromDirectory( const char *pszName );
+
+	// GMod - See: https://garry.net/posts/vpk-search-paths
+	char m_strSearchPath[64];
 
 	friend class CPackedStoreReadCache;
 };

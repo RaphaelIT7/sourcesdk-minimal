@@ -418,12 +418,12 @@ public:
 	virtual void GMOD_RawServerCommand( const char *command ) = 0;
 	virtual CGMODDataTable *GMOD_CreateDataTable() = 0;
 	virtual void GMOD_DestroyDataTable( CGMODDataTable *dataTable ) = 0;
-	virtual const char *GMOD_GetServerAddress() const = 0;
+	virtual const char *GMOD_GetServerAddress() = 0;
 	virtual MDLHandle_t GMOD_LoadModel( const char *path ) = 0;
 	virtual float GetClientConVarFloat( int client, const char* cvar, float fallback ) = 0;
 	virtual CSteamID *GMOD_GetPlayerOwnerSteamID( const edict_t* pClient ) = 0;
 	virtual bool GMOD_GetPlayerIsBot( const edict_t* pClient ) = 0;
-	virtual bool NET_IsHostLocal( const char* unknwon ) = 0;
+	virtual bool NET_IsHostLocal( const char* pszAddress ) = 0;
 	virtual bool GMOD_IsEdictActuallyFree( int iEdict ) = 0;
 	virtual bool GetLightForPointListenServerOnly( const Vector &point, bool bClamp, Vector *pColor ) = 0;
 };
@@ -564,7 +564,7 @@ public:
 	virtual const char *GetServerBrowserGameData() = 0;
 
 	virtual bool GMOD_CheckPassword(
-		unsigned long long steamID64,
+		uint64 steamID64,
 		const char *ipAddress,
 		const char *serverPassword,
 		const char *clientPassword,
@@ -674,7 +674,7 @@ public:
 	virtual void			GetBugReportInfo( char *buf, int buflen ) = 0;
 
 	// A user has had their network id setup and validated 
-	virtual void			NetworkIDValidated( const char *pszUserName, const char *pszNetworkID ) = 0;
+	virtual void			NetworkIDValidated( const char *pszUserName, const char *pszNetworkID, uint64 ownerSteamID64 ) = 0;
 
 	// The client has submitted a keyvalues command
 	virtual void			ClientCommandKeyValues( edict_t *pEntity, KeyValues *pKeyValues ) = 0;

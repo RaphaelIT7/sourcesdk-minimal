@@ -93,6 +93,13 @@ const float4 g_DetailTint_and_BlendFactor	: register( c8 );
 const HALF3 g_EyePos						: register( c10 );
 const HALF4 g_FogParams						: register( c11 );
 const float4 g_TintValuesAndLightmapScale	: register( c12 );
+const float4 g_envMapParams					: register( c20 );	// x unused, y lightmap scale amount, z lightmap min, w lightmap scale
+
+const float4 g_Phong_Exp_and_BaseTint				: register( c22 );	// xy $basetexture, zw $basetexture2
+const float4 g_PhongMask_Contrast_and_Brightness	: register( c23 );	// xy $basetexture, zw $basetexture2
+const float4 g_PhongAmount							: register( c24 );	// .w scales diffuse
+const float4 g_PhongAmount2							: register( c25 );
+const float4 g_LightDir								: register( c26 );
 
 #define g_flAlpha2 g_TintValuesAndLightmapScale.w
 
@@ -181,6 +188,15 @@ struct PS_INPUT
 	float4 vProjPos					: TEXCOORD9;
 #endif
 };
+
+#if PHONG
+// exponent and base tint in expTint, mask contrast and brightness in maskCB
+float3 PhongTerm( float3 base, float nDotH, float2 expTint, float2 maskCB, float3 amount )
+{
+	float mask = saturate( ( dot( base, float3( 0.299f, 0.587f, 0.114f ) ) - 0.5f ) * maskCB.x + maskCB.y + 0.5f );
+	return pow( nDotH, expTint.x ) * mask * amount * lerp( 1.0f, base, expTint.y );
+}
+#endif
 
 #if LIGHTING_PREVIEW == 2
 LPREVIEW_PS_OUT main( PS_INPUT i ) : COLOR
@@ -307,6 +323,7 @@ HALF4 main( PS_INPUT i ) : COLOR
 #endif
 
 	float blendedAlpha = baseColor.a;
+	float3 phongBase = baseColor.rgb;
 
 #if MASKEDBLENDING
 	float blendfactor=0.5;
@@ -475,7 +492,7 @@ HALF4 main( PS_INPUT i ) : COLOR
 	diffuseLighting *= 2.0*tex2D(WarpLightingSampler,float2(len,0));
 #endif
 
-#if CUBEMAP || LIGHTING_PREVIEW || ( defined( _X360 ) && FLASHLIGHT )
+#if CUBEMAP || LIGHTING_PREVIEW || ( defined( _X360 ) && FLASHLIGHT ) || PHONG
 	float3 worldSpaceNormal = mul( vNormal, i.tangentSpaceTranspose );
 #endif
 
@@ -518,6 +535,27 @@ HALF4 main( PS_INPUT i ) : COLOR
 		diffuseComponent = lerp( diffuseComponent, selfIllumComponent, baseColor.a );
 	}
 
+#if PHONG
+	{
+		float3 phongNormal = normalize( worldSpaceNormal );
+		float3 lightDir = normalize( g_LightDir ).xyz;
+		float3 halfVector = normalize( normalize( g_EyePos - i.worldPos_projPosZ.xyz ) + lightDir );
+		float nDotH = saturate( abs( dot( phongNormal, halfVector ) ) );
+		float nDotL = saturate( dot( phongNormal, lightDir ) );
+
+		float3 phong = PhongTerm( phongBase, nDotH, g_Phong_Exp_and_BaseTint.xy, g_PhongMask_Contrast_and_Brightness.xy, g_PhongAmount.rgb );
+		float diffuseScale = g_PhongAmount.w;
+		if( bBaseTexture2 )
+		{
+			float3 phong2 = PhongTerm( baseColor2.rgb, nDotH, g_Phong_Exp_and_BaseTint.zw, g_PhongMask_Contrast_and_Brightness.zw, g_PhongAmount2.rgb );
+			phong = lerp( phong, phong2, blendfactor );
+			diffuseScale = lerp( g_PhongAmount.w, g_PhongAmount2.w, blendfactor );
+		}
+		phong *= specularFactor * sqrt( nDotL ) * diffuseLighting * saturate( ( diffuseLighting - g_envMapParams.z ) * g_envMapParams.w );
+		diffuseComponent = diffuseComponent * diffuseScale + phong;
+	}
+#endif
+
 	HALF3 specularLighting = HALF3( 0.0f, 0.0f, 0.0f );
 #if CUBEMAP
 	if( bCubemap )
@@ -533,6 +571,10 @@ HALF4 main( PS_INPUT i ) : COLOR
 		
 		specularLighting = ENV_MAP_SCALE * texCUBE( EnvmapSampler, reflectVect );
 		specularLighting *= specularFactor;
+#if CUBEMAP == 2
+		float3 envmapLightScale = saturate( ( diffuseLighting - g_envMapParams.z ) * g_envMapParams.w );
+		specularLighting = lerp( specularLighting, specularLighting * envmapLightScale, g_envMapParams.y );
+#endif
 								   
 		specularLighting *= g_EnvmapTint;
 #if FANCY_BLENDING == 0

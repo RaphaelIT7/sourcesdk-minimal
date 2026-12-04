@@ -29,6 +29,8 @@
 // DYNAMIC: "PIXELFOGTYPE"				"0..1"  [ps20]
 // DYNAMIC: "LIGHTING_PREVIEW"          "0..2"	[PC]
 // DYNAMIC: "LIGHTING_PREVIEW"          "0..0"	[XBOX]
+// DYNAMIC: "STATIC_LIGHT_LIGHTMAP"	    "0..1"  [ps20b] [ps30]
+// DYNAMIC: "STATIC_LIGHT_LIGHTMAP"	    "0..0"  [ps20]
 // DYNAMIC: "FLASHLIGHTSHADOWS"			"0..1"	[ps20b]
 // DYNAMIC: "FLASHLIGHTSHADOWS"			"0..1"	[ps30]
 
@@ -105,6 +107,7 @@ sampler FlashlightSampler		: register( s7 );
 sampler ShadowDepthSampler		: register( s8 );	// Flashlight shadow depth map sampler
 sampler DepthSampler			: register( s10 );	//depth buffer sampler for depth blending
 sampler SelfIllumMaskSampler	: register( s11 );	// selfillummask
+sampler LightMapSampler			: register( s12 );
 
 struct PS_INPUT
 {
@@ -335,6 +338,11 @@ float4 main( PS_INPUT i ) : COLOR
 	{
 		diffuseLighting = i.color.rgb;
 	}
+
+#if STATIC_LIGHT_LIGHTMAP
+	// matches vertex lighting: times cOverbright, gamma to linear
+	diffuseLighting = GammaToLinear( 2.0f * tex2D( LightMapSampler, i.baseTexCoord.xy ).rgb );
+#endif
 
 	float3 albedo = baseColor;
 	if (bBlendTintByBaseAlpha)

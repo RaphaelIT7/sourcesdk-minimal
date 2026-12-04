@@ -52,7 +52,8 @@ enum ShaderRenderTarget_t
 //-----------------------------------------------------------------------------
 // This must match the definition in playback.cpp!
 //-----------------------------------------------------------------------------
-typedef int ShaderAPITextureHandle_t;
+// pointer sized, GMod's x64 CTexture keeps 8 byte handles (materialsystem 0x18003e420 in 2026.09.17)
+typedef intp ShaderAPITextureHandle_t;
 #define INVALID_SHADERAPI_TEXTURE_HANDLE 0
 
 

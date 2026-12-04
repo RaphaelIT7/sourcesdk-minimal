@@ -115,6 +115,8 @@ void InitParamsSkin_DX9( CBaseVSShader *pShader, IMaterialVar** params, const ch
 	{
 		params[info.m_nEnvmapFresnel]->SetFloatValue( 0 );
 	}
+
+	InitIntParam( info.m_nPhongDisableHalfLambert, params, 0 );
 }
 
 //-----------------------------------------------------------------------------
@@ -262,8 +264,14 @@ void DrawSkin_DX9_Internal( CBaseVSShader *pShader, IMaterialVar** params, IShad
 	bool bHasRimLight = r_rimlight.GetBool() && bHasPhong && (info.m_nRimLight != -1) && ( params[info.m_nRimLight]->GetIntValue() != 0 );
 	bool bHasRimMaskMap = bHasSpecularExponentTexture && bHasRimLight && (info.m_nRimMask != -1) && ( params[info.m_nRimMask]->GetIntValue() != 0 );
 
-	float fBlendFactor=( info.m_nDetailTextureBlendFactor == -1 )? 1 : params[info.m_nDetailTextureBlendFactor]->GetFloatValue();
 	bool hasDetailTexture = ( info.m_nDetail != -1 ) && params[info.m_nDetail]->IsTexture();
+	// without a detail texture the .w of the self illum tint carries $phongalbedoboost
+	float fBlendFactor;
+	if ( hasDetailTexture )
+		fBlendFactor = ( info.m_nDetailTextureBlendFactor == -1 ) ? 1 : params[info.m_nDetailTextureBlendFactor]->GetFloatValue();
+	else
+		fBlendFactor = ( info.m_nPhongAlbedoBoost == -1 ) ? 1 : params[info.m_nPhongAlbedoBoost]->GetFloatValue();
+	bool bPhongHalfLambert = !IS_PARAM_DEFINED( info.m_nPhongDisableHalfLambert ) || ( params[info.m_nPhongDisableHalfLambert]->GetIntValue() == 0 );
 	int nDetailBlendMode = ( hasDetailTexture && info.m_nDetailTextureCombineMode != -1 ) ? params[info.m_nDetailTextureCombineMode]->GetIntValue() : 0;
 
 	bool bBlendTintByBaseAlpha = IsBoolSet( info.m_nBlendTintByBaseAlpha, params ) && !bHasSelfIllum;	// Pixel shader can't do both BLENDTINTBYBASEALPHA and SELFILLUM, so let selfillum win
@@ -469,6 +477,7 @@ void DrawSkin_DX9_Internal( CBaseVSShader *pShader, IMaterialVar** params, IShad
 			SET_STATIC_PIXEL_SHADER_COMBO( CONVERT_TO_SRGB, 0 );
 			SET_STATIC_PIXEL_SHADER_COMBO( FASTPATH_NOBUMP, pContextData->m_bFastPath );
 			SET_STATIC_PIXEL_SHADER_COMBO( BLENDTINTBYBASEALPHA, bBlendTintByBaseAlpha );
+			SET_STATIC_PIXEL_SHADER_COMBO( PHONG_HALFLAMBERT, bPhongHalfLambert );
 			SET_STATIC_PIXEL_SHADER( skin_ps20b );
 		}
 #ifndef _X360
@@ -496,6 +505,7 @@ void DrawSkin_DX9_Internal( CBaseVSShader *pShader, IMaterialVar** params, IShad
 			SET_STATIC_PIXEL_SHADER_COMBO( CONVERT_TO_SRGB, 0 );
 			SET_STATIC_PIXEL_SHADER_COMBO( FASTPATH_NOBUMP, pContextData->m_bFastPath );
 			SET_STATIC_PIXEL_SHADER_COMBO( BLENDTINTBYBASEALPHA, bBlendTintByBaseAlpha );
+			SET_STATIC_PIXEL_SHADER_COMBO( PHONG_HALFLAMBERT, bPhongHalfLambert );
 			SET_STATIC_PIXEL_SHADER( skin_ps30 );
 		}
 #endif
@@ -723,7 +733,17 @@ void DrawSkin_DX9_Internal( CBaseVSShader *pShader, IMaterialVar** params, IShad
 																info.m_nDetailScale );
 		}
 
-		pShader->SetModulationPixelShaderDynamicState_LinearColorSpace( 1 );
+		bool bAllowDiffuseModulation = ( info.m_nAllowDiffuseModulation == -1 ) || ( params[info.m_nAllowDiffuseModulation]->GetIntValue() != 0 );
+		bool bNoTint = ( info.m_nNoTint != -1 ) && ( params[info.m_nNoTint]->GetIntValue() != 0 );
+		if ( bAllowDiffuseModulation && !bNoTint )
+		{
+			pShader->SetModulationPixelShaderDynamicState_LinearColorSpace( 1 );
+		}
+		else
+		{
+			float vWhite[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
+			pShaderAPI->SetPixelShaderConstant( 1, vWhite );
+		}
 		pShader->SetPixelShaderConstant_W( PSREG_SELFILLUMTINT, info.m_nSelfIllumTint, fBlendFactor );
 		bool bInvertPhongMask = ( info.m_nInvertPhongMask != -1 ) && ( params[info.m_nInvertPhongMask]->GetIntValue() != 0 );
 		float fInvertPhongMask = bInvertPhongMask ? 1 : 0;

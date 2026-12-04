@@ -66,6 +66,7 @@ struct VertexLitGeneric_DX9_Vars_t
 	int m_nDiffuseWarpTexture;
 	int m_nPhongWarpTexture;	
 	int m_nPhongBoost;
+	int m_nPhongAlbedoBoost;
 	int m_nPhongFresnelRanges;
 	int m_nSelfIllumEnvMapMask_Alpha;
 	int m_nAmbientOnly;
@@ -128,9 +129,35 @@ struct VertexLitGeneric_DX9_Vars_t
 	int m_nReceiveFlashlight;
 
 	int m_nBlendTintByBaseAlpha;
+	int m_nNoTint;
+	int m_nAllowDiffuseModulation;
 
 	int m_nTintReplacesBaseColor;
 
+	int m_nPhongDisableHalfLambert;
+
+	int m_nTreeSway;
+	int m_nTreeSwayHeight;
+	int m_nTreeSwayStartHeight;
+	int m_nTreeSwayRadius;
+	int m_nTreeSwayStartRadius;
+	int m_nTreeSwaySpeed;
+	int m_nTreeSwaySpeedHighWindMultiplier;
+	int m_nTreeSwayStrength;
+	int m_nTreeSwayScrumbleSpeed;
+	int m_nTreeSwayScrumbleStrength;
+	int m_nTreeSwayScrumbleFrequency;
+	int m_nTreeSwayFalloffExp;
+	int m_nTreeSwayScrumbleFalloffExp;
+	int m_nTreeSwaySpeedLerpStart;
+	int m_nTreeSwaySpeedLerpEnd;
+	int m_nTreeSwayStatic;
+
+	int m_nEnvmapLightScale;
+	int m_nEnvmapLightScaleMinMax;
+	int m_nEnvmapFresnelMinMaxExp;
+
+	int m_nLightmap;
 };
 
 void InitParamsVertexLitGeneric_DX9( CBaseVSShader *pShader, IMaterialVar** params, const char *pMaterialName, bool bVertexLitGeneric, VertexLitGeneric_DX9_Vars_t &info );

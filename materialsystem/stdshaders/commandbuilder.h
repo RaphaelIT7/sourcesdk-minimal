@@ -353,6 +353,13 @@ public:
 		BindTexture( nSampler2, hTexture );
 	}
 
+	FORCEINLINE void SetSamplerPointFilter( Sampler_t nSampler, int nMode )
+	{
+		m_Storage.PutInt( CBCMD_SET_SAMPLER_POINT_FILTER );
+		m_Storage.PutInt( nSampler );
+		m_Storage.PutInt( nMode );
+	}
+
 	FORCEINLINE void SetPixelShaderIndex( int nIndex )
 	{
 		m_Storage.PutInt( CBCMD_SET_PSHINDEX );

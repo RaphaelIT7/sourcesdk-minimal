@@ -87,6 +87,21 @@ struct LightmappedGeneric_DX9_Vars_t
 	int m_nOutlineEnd0;
 	int m_nOutlineEnd1;
 
+	int m_nEnvmapLightScale;
+	int m_nEnvmapLightScaleMinMax;
+	int m_nAddBumpmaps;
+
+	int m_nPhong;
+	int m_nPhongExponent;
+	int m_nPhongExponent2;
+	int m_nPhongBaseTint;
+	int m_nPhongBaseTint2;
+	int m_nPhongMaskContrastBrightness;
+	int m_nPhongMaskContrastBrightness2;
+	int m_nPhongAmount;
+	int m_nPhongAmount2;
+
+	int m_nPointSampleMagFilter;
 };
 
 void InitParamsLightmappedGeneric_DX9( CBaseVSShader *pShader, IMaterialVar** params, const char *pMaterialName, LightmappedGeneric_DX9_Vars_t &info );

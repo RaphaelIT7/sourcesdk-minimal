@@ -59,6 +59,8 @@ enum CommandBufferCommand_t
 
 	CBCMD_SET_VERTEX_SHADER_NEARZFARZ_STATE = 2003,		    // cmd
 
+	CBCMD_SET_SAMPLER_POINT_FILTER = 2004,					// cmd, sampler, mode (1 = min, mag and mip, 2 = mag only)
+
 };
 
 //-----------------------------------------------------------------------------

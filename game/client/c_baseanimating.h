@@ -26,6 +26,7 @@
 #include "ragdoll_shared.h"
 #include "tier0/threadtools.h"
 #include "datacache/idatacache.h"
+#include "mathlib/vmatrix.h"
 
 #define LIPSYNC_POSEPARAM_NAME "mouth"
 #define NUM_HITBOX_FIRES	10
@@ -120,6 +121,7 @@ public:
 	// Get bone controller values.
 	virtual void	GetBoneControllers(float controllers[MAXSTUDIOBONECTRLS]);
 	virtual float	SetBoneController ( int iController, float flValue );
+	virtual float	GetBoneController ( int iController );
 
 	LocalFlexController_t GetNumFlexControllers( void );
 	const char *GetFlexDescFacs( int iFlexDesc );
@@ -138,7 +140,7 @@ public:
 	// base model functionality
 	float		  ClampCycle( float cycle, bool isLooping );
 	virtual void GetPoseParameters( CStudioHdr *pStudioHdr, float poseParameter[MAXSTUDIOPOSEPARAM] );
-	virtual void BuildTransformations( CStudioHdr *pStudioHdr, Vector *pos, Quaternion q[], const matrix3x4_t& cameraTransform, int boneMask, CBoneBitList &boneComputed );
+	virtual void BuildTransformations( CStudioHdr *pStudioHdr, Vector *pos, Quaternion q[], const matrix3x4_t& cameraTransform, int boneMask, CBoneBitList &boneComputed, const Vector *pvecScale );
 	virtual void ApplyBoneMatrixTransform( matrix3x4_t& transform );
  	virtual int	VPhysicsGetObjectList( IPhysicsObject **pList, int listMax );
 
@@ -162,6 +164,7 @@ public:
 	virtual void FireEvent( const Vector& origin, const QAngle& angles, int event, const char *options );
 	virtual void FireObsoleteEvent( const Vector& origin, const QAngle& angles, int event, const char *options );
 	virtual const char* ModifyEventParticles( const char* token ) { return token; }
+	virtual void ResetEventsParity( void );
 
 	// Parses and distributes muzzle flash events
 	virtual bool DispatchMuzzleEffect( const char *options, bool isFirstPerson );
@@ -179,11 +182,11 @@ public:
 
 	// C_BaseClientShader **p_ClientShaders;
 
-	virtual	void StandardBlendingRules( CStudioHdr *pStudioHdr, Vector pos[], Quaternion q[], float currentTime, int boneMask );
+	virtual	void StandardBlendingRules( CStudioHdr *pStudioHdr, Vector pos[], Quaternion q[], double currentTime, int boneMask );
 	void UnragdollBlend( CStudioHdr *hdr, Vector pos[], Quaternion q[], float currentTime );
 
 	void MaintainSequenceTransitions( IBoneSetup &boneSetup, float flCycle, Vector pos[], Quaternion q[] );
-	virtual void AccumulateLayers( IBoneSetup &boneSetup, Vector pos[], Quaternion q[], float currentTime );
+	virtual void AccumulateLayers( IBoneSetup &boneSetup, Vector pos[], Quaternion q[], double currentTime );
 
 	virtual void ChildLayerBlend( Vector pos[], Quaternion q[], float currentTime, int boneMask );
 
@@ -286,7 +289,7 @@ public:
 	virtual bool					TestHitboxes( const Ray_t &ray, unsigned int fContentsMask, trace_t& tr );
 
 	// returns true if we're currently being ragdolled
-	bool							IsRagdoll() const;
+	virtual bool					IsRagdoll() const;
 	bool							IsAboutToRagdoll() const;
 	virtual C_BaseAnimating			*BecomeRagdollOnClient();
 	C_BaseAnimating					*CreateRagdollCopy();
@@ -514,11 +517,7 @@ protected:
 
 	CBoneAccessor					m_BoneAccessor;
 	CThreadFastMutex				m_BoneSetupLock;
-
-	ClientSideAnimationListHandle_t	m_ClientSideAnimationListHandle;
-
-	// Client-side animation
-	bool							m_bClientSideFrameReset;
+	int								m_nSetupBonesDepth;
 
 	// Bone attachments. Used for attaching one BaseAnimating to another's bones.
 	// Client side only.
@@ -541,6 +540,13 @@ private:
 	bool							m_bSequenceFinished;// flag set when StudioAdvanceFrame moves across a frame boundry
 	bool							m_bSequenceLoops;	// true if the sequence loops
 
+protected:
+	// Client-side animation
+	bool							m_bClientSideFrameReset;
+
+	ClientSideAnimationListHandle_t	m_ClientSideAnimationListHandle;
+
+private:
 	// Mouth lipsync/envelope following values
 	CMouthInfo						m_mouth;
 
@@ -566,22 +572,22 @@ private:
 	float							m_flOldEncodedController[MAXSTUDIOBONECTRLS];
 
 	// Clientside animation
-	bool							m_bClientSideAnimation;
-	bool							m_bLastClientSideFrameReset;
-
 	int								m_nNewSequenceParity;
 	int								m_nResetEventsParity;
 
 	int								m_nPrevNewSequenceParity;
 	int								m_nPrevResetEventsParity;
 
-	bool							m_builtRagdoll;
 	Vector							m_vecPreRagdollMins;
 	Vector							m_vecPreRagdollMaxs;
 
+	bool							m_builtRagdoll;
+	bool							m_bClientSideAnimation;
+	bool							m_bLastClientSideFrameReset;
+	bool							m_bReceivedSequence;
+
 	// Current animation sequence
 	int								m_nSequence;
-	bool							m_bReceivedSequence;
 
 	// Current cycle location from server
 protected:
@@ -597,8 +603,9 @@ private:
 	
 	CUtlVector< matrix3x4_t >		m_CachedBoneData; // never access this directly. Use m_BoneAccessor.
 	memhandle_t						m_hitboxBoneCacheHandle;
-	float							m_flLastBoneSetupTime;
+	double							m_flLastBoneSetupTime;
 	CJiggleBones					*m_pJiggleBones;
+	int								m_nForcedLod;
 
 	// Calculated attachment points
 	CUtlVector<CAttachmentData>		m_Attachments;
@@ -613,24 +620,50 @@ private:
 	unsigned char m_nOldMuzzleFlashParity;
 
 	bool							m_bInitModelEffects;
+	bool							m_bModelEffectsInitialized;
 
 	// Dynamic models
+	CRefCountedModelIndex			m_AutoRefModelIndex;
 	bool							m_bDynamicModelAllowed;
 	bool							m_bDynamicModelPending;
 	bool							m_bResetSequenceInfoOnLoad;
-	CRefCountedModelIndex			m_AutoRefModelIndex;
 public:
 	void							EnableDynamicModels() { m_bDynamicModelAllowed = true; }
 	bool							IsDynamicModelLoading() const { return m_bDynamicModelPending; }
 private:
 	virtual void					OnModelLoadComplete( const model_t* pModel );
 
+public:
+	virtual void SetOverrideViewTarget( Vector vec );
+	virtual int GetNumPhysicsBones( void );
+	virtual int GetForcedLod( void );
+	virtual void SetForcedLod( int nLod );
+	virtual int GetPhysBoneNumber( int bone );
+	virtual C_BaseEntity *GetBoneManipulator( bool bBool );
+	virtual C_BaseEntity *GetFlexManipulator( bool bBool );
+	virtual void UnqueueSetupBones( void );
+	virtual void StartMeshOverride( ClientModelRenderInfo_t *pInfo );
+	virtual void StopMeshOverride( void );
+
 private:
 	void							LockStudioHdr();
 	void							UnlockStudioHdr();
-	mutable CStudioHdr				*m_pStudioHdr;
 	mutable MDLHandle_t				m_hStudioHdr;
+	mutable CStudioHdr				*m_pStudioHdr;
 	CThreadFastMutex				m_StudioHdrInitLock;
+
+public:
+	Vector							m_OverrideViewTarget;
+	int								m_iPhysBoneNumbers[32];
+	EHANDLE							m_pBoneManipulator;
+	EHANDLE							m_hClientBoneManipulator;
+	EHANDLE							m_pFlexManipulator;
+	EHANDLE							m_hClientFlexManipulator;
+	VMatrix							m_RenderMultiply;
+	bool							m_bRenderMultiply;
+	bool							m_bLegacyTransform;
+	unsigned char					m_nCalcAttachmentsDepth;
+	bool							_offset6075;
 };
 
 enum 

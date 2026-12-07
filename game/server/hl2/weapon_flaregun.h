@@ -67,7 +67,7 @@ public:
 
 	static CFlare *activeFlares;
 
-	CBaseEntity *m_pOwner;
+	EHANDLE			m_pOwner;
 	int			m_nBounces;			// how many times has this flare bounced?
 	CNetworkVar( float, m_flTimeBurnOut );	// when will the flare burn out?
 	CNetworkVar( float, m_flScale );
@@ -81,7 +81,7 @@ public:
 	CNetworkVar( bool, m_bPropFlare );
 
 	bool		m_bInActiveList;
-	CFlare *	m_pNextFlare;
+	CHandle<CFlare>	m_pNextFlare;
 
 	void		RemoveFromActiveFlares( void );
 	void		AddToActiveFlares( void );

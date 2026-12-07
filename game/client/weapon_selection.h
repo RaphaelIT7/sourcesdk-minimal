@@ -78,8 +78,8 @@ public:
 
 	virtual void		SelectSlot( int iSlot );
 
-	virtual bool IsHudMenuTakingInput();
-	virtual bool IsHudMenuPreventingWeaponSelection();
+	bool IsHudMenuTakingInput();
+	bool IsHudMenuPreventingWeaponSelection();
 
 	bool HandleHudMenuInput( int iSlot );
 

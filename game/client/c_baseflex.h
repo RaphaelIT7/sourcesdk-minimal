@@ -136,20 +136,19 @@ public:
 
 	virtual void Spawn();
 
-	virtual void InitPhonemeMappings();
-
 	void		SetupMappings( char const *pchFileRoot );
 
 	virtual CStudioHdr *OnNewModel( void );
 
-	virtual void	StandardBlendingRules( CStudioHdr *hdr, Vector pos[], Quaternion q[], float currentTime, int boneMask );
+	virtual void	StandardBlendingRules( CStudioHdr *hdr, Vector pos[], Quaternion q[], double currentTime, int boneMask );
 
 	virtual void OnThreadedDrawSetup();
 
 	// model specific
-	virtual void BuildTransformations( CStudioHdr *pStudioHdr, Vector *pos, Quaternion q[], const matrix3x4_t& cameraTransform, int boneMask, CBoneBitList &boneComputed );
+	virtual void BuildTransformations( CStudioHdr *pStudioHdr, Vector *pos, Quaternion q[], const matrix3x4_t& cameraTransform, int boneMask, CBoneBitList &boneComputed, const Vector *pvecScale );
 	static void		LinkToGlobalFlexControllers( CStudioHdr *hdr );
 	virtual	void	SetupWeights( const matrix3x4_t *pBoneToWorld, int nFlexWeightCount, float *pFlexWeights, float *pFlexDelayedWeights );
+	virtual void InitPhonemeMappings();
 	virtual	bool	SetupGlobalWeights( const matrix3x4_t *pBoneToWorld, int nFlexWeightCount, float *pFlexWeights, float *pFlexDelayedWeights );
 	static void		RunFlexDelay( int nFlexWeightCount, float *pFlexWeights, float *pFlexDelayedWeights, float &flFlexDelayTime );
 	virtual	void	SetupLocalWeights( const matrix3x4_t *pBoneToWorld, int nFlexWeightCount, float *pFlexWeights, float *pFlexDelayedWeights );
@@ -292,6 +291,7 @@ public:
 	CInterpolatedVar< Vector >	m_iv_vecLean;
 	Vector			m_vecShift;
 	CInterpolatedVar< Vector >	m_iv_vecShift;
+	float			m_flFlexScale;
 #endif
 };
 

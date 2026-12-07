@@ -256,10 +256,6 @@ public:
 	virtual void ResetErrorModelStatus( MDLHandle_t handle ) = 0;
 
 	virtual void MarkFrame() = 0;
-
-	// GMod custom ones
-	virtual bool VerifyHeaders( const studiohdr_t *pStudioHdr ) = 0;
-	virtual void CacheVertexData( const studiohdr_t *pStudioHdr ) = 0;
 };
 
 

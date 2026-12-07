@@ -234,7 +234,7 @@ private:
 	void DoPoisonBurst();
 #endif
 
-	float	m_flIdleDelay;
+	double	m_flIdleDelay;
 	float	m_flBurrowTime;
 	float	m_flJumpTime;
 	float	m_flAlertRadius;

@@ -35,9 +35,9 @@ class CBaseGrenade : public CBaseAnimating, public CDefaultPlayerPickupVPhysics
 {
 	DECLARE_CLASS( CBaseGrenade, CBaseAnimating );
 #else
-class CBaseGrenade : public CBaseProjectile
+class CBaseGrenade : public CBaseAnimating
 {
-	DECLARE_CLASS( CBaseGrenade, CBaseProjectile );
+	DECLARE_CLASS( CBaseGrenade, CBaseAnimating );
 #endif
 public:
 

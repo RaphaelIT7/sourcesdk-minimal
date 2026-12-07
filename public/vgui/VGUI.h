@@ -46,11 +46,13 @@ typedef unsigned short wchar_t;
 // do this in GOLDSRC only!!!
 //#define Assert assert
 
+#include "tier0/platform.h"
+
 namespace vgui
 {
 // handle to an internal vgui panel
 // this is the only handle to a panel that is valid across dll boundaries
-typedef unsigned int VPANEL;
+typedef uintp VPANEL;
 
 // handles to vgui objects
 // NULL values signify an invalid value

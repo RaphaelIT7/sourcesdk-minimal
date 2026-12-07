@@ -5,7 +5,7 @@ function IncludeSDKCommon()
 
 	local _project = project()
 
-	defines({_project.serverside and "GAME_DLL" or "CLIENT_DLL", "RAD_TELEMETRY_DISABLED", "GMOD_USE_SOURCESDK", "HL2_EPISODIC"})
+	defines({_project.serverside and "GAME_DLL" or "CLIENT_DLL", _project.serverside and "HL2_DLL" or "HL2_CLIENT_DLL", "HL2MP", "RAD_TELEMETRY_DISABLED", "GMOD_USE_SOURCESDK", "HL2_EPISODIC"})
 	externalincludedirs({
 		current_dir,
 		current_dir .. "/../game/shared",

@@ -5,7 +5,8 @@
 class ClientModeGModNormal : public ClientModeShared
 {
 public:
+	ClientModeGModNormal();
 	virtual ~ClientModeGModNormal();
-	virtual Init();
-	virtual KeyInput( int, ButtonCode_t, char const* );
+	virtual void Init();
+	virtual int KeyInput( int down, ButtonCode_t keynum, const char *pszCurrentBinding );
 };

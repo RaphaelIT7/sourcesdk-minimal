@@ -124,6 +124,12 @@ public:
 	// Dimensions of the copied rectangle are (x2 - x1) x (y2 - y1)
 	// Pixel at (x1,y1) is copied, pixels at column x2 and row y2 are *not* copied
 	virtual void SetClipboardImage( void *pWnd, int x1, int y1, int x2, int y2 ) = 0;
+#ifndef _WIN32
+	virtual int KeyCode_VGUIToVirtualKey( KeyCode keyCode ) = 0;
+	virtual const char *GetStartMenuFolderPath() = 0;
+	virtual const char *GetAllUserDesktopFolderPath() = 0;
+	virtual const char *GetAllUserStartMenuFolderPath() = 0;
+#endif
 };
 
 }

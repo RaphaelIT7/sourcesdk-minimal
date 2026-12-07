@@ -47,16 +47,25 @@ public:
 private:
 
 	void	SetTargetEntity( const char *szEntityName );
+#ifndef CLIENT_DLL
 	CHandle<CBeam>			m_hBeam;
 	CHandle<CBaseEntity>	m_hTargetEnt;
 	string_t				m_strTargetName;
 	int						m_nType;			// What type of effect this is (small, large)
 	int						m_iState;
 	bool					m_bAutomated;
+#endif
 
 	CNetworkVar( int, m_nState );
 	CNetworkVar( float, m_flDuration );
 	CNetworkVar( float, m_flStartTime );
+
+#ifdef CLIENT_DLL
+	float		m_flChargeRate;
+	float		m_flCurrentCharge;
+	CAlyxEmpEffect	*m_pChargeEffect;
+	CAlyxEmpEffect	*m_pDischargeEffect;
+#endif
 };
 
 

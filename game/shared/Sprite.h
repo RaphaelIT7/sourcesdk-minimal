@@ -219,6 +219,7 @@ public:
 	static CSprite *SpriteCreatePredictable( const char *module, int line, const char *pSpriteName, const Vector &origin, bool animate );
 
 #if defined( CLIENT_DLL )
+	virtual bool	IsSprite( void ) const;
 	virtual float	GetRenderScale( void );
 	virtual int		GetRenderBrightness( void );
 
@@ -272,6 +273,9 @@ private:
 	int			m_nStartBrightness;
 	int			m_nDestBrightness;		//Destination brightness
 	float		m_flBrightnessTimeStart;//Real time for brightness
+#if defined( CLIENT_DLL )
+	bool		m_bAddedToSpriteList;
+#endif
 };
 
 

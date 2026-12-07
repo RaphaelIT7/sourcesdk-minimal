@@ -46,6 +46,8 @@ public:
 	virtual void SaveGlobalStateIfDirty( bool bAsync ) = 0;
 	virtual bool HasAchieved( const char *pchName ) = 0;
 	virtual bool WereCheatsEverOn() = 0;
+	virtual void AddPanelToNotifyAch( vgui::VPANEL panel ) = 0;
+	virtual void RemovePanelFromNotifyAch( vgui::VPANEL panel ) = 0;
 };
 
 // flags for IAchievement::GetFlags

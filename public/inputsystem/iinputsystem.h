@@ -124,6 +124,9 @@ public:
 	// some system) if you want ot prevent the joystick system from ever
 	// being initialized.
 	virtual void SetConsoleTextMode( bool bConsoleTextMode ) = 0;
+#ifdef OSX
+	virtual void GetCursorPosition( int &x, int &y ) = 0;
+#endif
 };
 
 

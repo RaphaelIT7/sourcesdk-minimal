@@ -44,8 +44,8 @@ public:
 	float				m_nextSmokeTime;
 	float				m_bPlayingHitWall;
 	float				m_bPlayingHitFlesh;
-	CBeam*				m_pBeam;
-	CSprite*			m_pLightGlow;
+	CHandle<CBeam>		m_pBeam;
+	CHandle<CSprite>	m_pLightGlow;
 	int					m_iPlayerAggression;
 	float				m_flNextScreamTime;
 

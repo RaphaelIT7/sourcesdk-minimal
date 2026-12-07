@@ -107,7 +107,7 @@ public:
 	virtual void		Print( void ) = 0;
 
 	// Validate version/header of a .bsp file
-	virtual bool		Map_IsValid( char const *mapname, bool bQuiet = false ) = 0;
+	virtual bool		Map_IsValid( char const *mapname ) = 0;
 
 	// Recomputes surface flags
 	virtual void		RecomputeSurfaceFlags( model_t *mod ) = 0;

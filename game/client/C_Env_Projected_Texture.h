@@ -49,11 +49,15 @@ private:
 	bool	m_bLightOnlyTarget;
 	bool	m_bLightWorld;
 	bool	m_bCameraSpace;
-	color32	m_cLightColor;
-	float	m_flAmbient;
+	Vector	m_LinearFloatLightColor;
+	float	m_flNearZ;
+	float	m_flFarZ;
 	char	m_SpotlightTextureName[ MAX_PATH ];
 	int		m_nSpotlightTextureFrame;
 	int		m_nShadowQuality;
+	int		_offset5320;
+	int		m_iStyle;
+	float	m_flLightTimer;
 	bool	m_bCurrentShadow;
 
 public:

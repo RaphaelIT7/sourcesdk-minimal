@@ -43,8 +43,10 @@ abstract_class IDecalEmitterSystem
 {
 public:
 	virtual int	GetDecalIndexForName( char const *decalname ) = 0;
-	virtual const char *GetDecalNameForIndex( int nIndex ) = 0;
 	virtual char const *TranslateDecalForGameMaterial( char const *decalName, unsigned char gamematerial ) = 0;
+	virtual void AddDecal( char const *pDecalName, char const *pMaterialName ) = 0;
+	virtual void AddDecalEx( char const *pDecalName, char const **ppMaterialNames ) = 0;
+	virtual char const *GetDecalMaterial( char const *pDecalName ) = 0;
 };
 
 extern IDecalEmitterSystem *decalsystem;

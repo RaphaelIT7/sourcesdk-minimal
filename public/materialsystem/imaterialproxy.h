@@ -23,7 +23,7 @@ public:
 	virtual void OnBind( void * ) = 0;
 	virtual void Release() = 0;
 	virtual IMaterial *	GetMaterial() = 0;
-	virtual bool GMOD_CanBeQueued() = 0;
+	virtual bool GMOD_CanBeQueued() { return false; }
 
 protected:
 	// no one should call this directly

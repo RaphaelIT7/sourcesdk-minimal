@@ -26,7 +26,7 @@ public:
 	static CGrenadePathfollower* CreateGrenadePathfollower( string_t sModelName, string_t sFlySound, const Vector &vecOrigin, const QAngle &vecAngles, edict_t *pentOwner );
 
 	CHandle<RocketTrail>	m_hRocketTrail;
-	CBaseEntity*	m_pPathTarget;				// path corner we are heading towards
+	EHANDLE			m_pPathTarget;			// path corner we are heading towards
 	float			m_flFlySpeed;
 	string_t		m_sFlySound;
 	float			m_flNextFlySoundTime;

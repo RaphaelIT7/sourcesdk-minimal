@@ -35,6 +35,8 @@
 #include "particle_property.h"
 #include "toolframework/itoolentity.h"
 #include "tier0/threadtools.h"
+#include "GarrysMod/Lua/LuaObject.h"
+#include <list>
 
 class C_Team;
 class IPhysicsObject;
@@ -61,6 +63,7 @@ class ConVar;
 class CDmgAccumulator;
 class IHasAttributes;
 class ILuaObject;
+class IGMODDataTable;
 struct gamevcollisionevent_t;
 
 struct CSoundParameters;
@@ -171,6 +174,29 @@ struct thinkfunc_t
 #define ENTCLIENTFLAG_GETTINGSHADOWRENDERBOUNDS	0x0001		// Tells us if we're getting the real ent render bounds or the shadow render bounds.
 #define ENTCLIENTFLAG_DONTUSEIK					0x0002		// Don't use IK on this entity even if its model has IK.
 #define ENTCLIENTFLAG_ALWAYS_INTERPOLATE		0x0004		// Used by view models.
+
+struct GModLuaCallback_t
+{
+	unsigned int m_iID;
+	GarrysMod::Lua::CLuaObject m_Function;
+	bool m_bRemoved;
+};
+
+struct GModLuaCallbackList_t
+{
+	std::list<GModLuaCallback_t*> m_Callbacks;
+	unsigned int m_iNextID;
+	int m_iActiveCount;
+};
+
+enum GModEntityCallback_t
+{
+	GMOD_CALLBACK_ANGLE_CHANGE,
+	GMOD_CALLBACK_BUILD_BONE_POSITIONS,
+	GMOD_CALLBACK_PHYSICS_COLLIDE,
+	GMOD_CALLBACK_BUILD_FLEX_WEIGHTS,
+	GMOD_CALLBACK_COUNT
+};
 
 //-----------------------------------------------------------------------------
 // Purpose: Base client side entity object
@@ -302,7 +328,6 @@ public:
 	virtual bool					UsesPowerOfTwoFrameBufferTexture();
 	virtual bool					UsesFullFrameBufferTexture();
 	virtual bool					IgnoresZBuffer( void ) const;
-	virtual void					ComputeFxBlendForView( int view );
 	virtual const model_t			*GetModel( void ) const;
 	virtual int						DrawModel( int flags );
 	virtual void					ComputeFxBlend( void );
@@ -1154,11 +1179,6 @@ public:
 	double	GetSimulationTime() const;
 	void	SetSimulationTime( double st );
 
-	float	GetCreateTime()										{ return m_flCreateTime; }
-	void	SetCreateTime( float flCreateTime )					{ m_flCreateTime = flCreateTime; }
-
-	int		GetCreationTick() const;
-
 #ifdef _DEBUG
 	void FunctionCheck( void *pFunction, const char *name );
 
@@ -1183,17 +1203,7 @@ public:
 	// Sets the origin + angles to match the last position received
 	void MoveToLastReceivedPosition( bool force = false );
 
-	// Return the IHasAttributes interface for this base entity. Removes the need for:
-	//	dynamic_cast< IHasAttributes * >( pEntity );
-	// Which is remarkably slow.
-	// GetAttribInterface( CBaseEntity *pEntity ) in attribute_manager.h uses
-	//  this function, tests for NULL, and Asserts m_pAttributes == dynamic_cast.
-	inline IHasAttributes *GetHasAttributesInterfacePtr() const { return m_pAttributes; }
-
 protected:
-	// NOTE: m_pAttributes needs to be set in the leaf class constructor.
-	IHasAttributes *m_pAttributes;
-
 	// Only meant to be called from subclasses
 	void DestroyModelInstance();
 
@@ -1309,16 +1319,15 @@ public:
 	double							m_flSimulationTime;
 	double							m_flOldSimulationTime;
 	
-	float							m_flCreateTime;
 
 	byte							m_ubInterpolationFrame;
 	byte							m_ubOldInterpolationFrame;
 
 private:
-	// Effects to apply
-	int								m_fEffects;
 	unsigned char 					m_nRenderMode;
 	unsigned char 					m_nOldRenderMode;
+	// Effects to apply
+	int								m_fEffects;
 
 public:
 	// Used to store the state we were added to the BSP as, so it can
@@ -1349,6 +1358,7 @@ public:
 	unsigned char					m_lifeState;
 
 	int								m_iHealth;
+	int								m_iMaxHealth;
 
 	// was pev->speed
 	float							m_flSpeed;
@@ -1413,20 +1423,21 @@ protected:
 private:
 	// Set by tools if this entity should route "info" to various tools listening to HTOOLENTITIES
 #ifndef NO_TOOLFRAMEWORK
-	bool							m_bEnabledInToolView;
-	bool							m_bToolRecording;
 	HTOOLHANDLE						m_ToolHandle;
 	int								m_nLastRecordedFrame;
 	bool							m_bRecordInTools; // should this entity be recorded in the tools (we exclude some things like models for menus)
+	bool							m_bEnabledInToolView;
+	bool							m_bToolRecording;
 #endif
 
 protected:
-	// pointer to the entity's physics object (vphysics.dll)
-	IPhysicsObject					*m_pPhysicsObject;	
 
 #if !defined( NO_ENTITY_PREDICTION )
 	bool							m_bPredictionEligible;
 #endif
+
+	// pointer to the entity's physics object (vphysics.dll)
+	IPhysicsObject					*m_pPhysicsObject;	
 
 	int								m_nSimulationTick;
 
@@ -1528,13 +1539,6 @@ private:
 
 //	QAngle							m_vecAbsAngVelocity;
 
-#if !defined( NO_ENTITY_PREDICTION )
-	// It's still in the list for "fixup purposes" and simulation, but don't try to render it any more...
-	bool							m_bDormantPredictable;
-
-	// So we can clean it up
-	int								m_nIncomingPacketEntityBecameDormant;
-#endif
 
 	// The spawn time of the entity
 	double							m_flSpawnTime;
@@ -1575,6 +1579,14 @@ private:
 	// Prediction system
 	bool							m_bPredictable;
 
+#if !defined( NO_ENTITY_PREDICTION )
+	// It's still in the list for "fixup purposes" and simulation, but don't try to render it any more...
+	bool							m_bDormantPredictable;
+
+	// So we can clean it up
+	int								m_nIncomingPacketEntityBecameDormant;
+#endif
+
 
 	// Hierarchy
 	CHandle<C_BaseEntity>			m_pMoveParent;
@@ -1598,7 +1610,7 @@ private:
 	EHANDLE							m_ShadowDirUseOtherEntity;
 
 	EHANDLE							m_hGroundEntity;
-	float							m_flGroundChangeTime;
+	double							m_flGroundChangeTime;
 
 
 	// Friction.
@@ -1675,12 +1687,9 @@ private:
 	int								m_fDataObjectTypes;
 
 	AimEntsListHandle_t				m_AimEntsListHandle;
-	int								m_nCreationTick;
 
 	
 public:
-	float							m_fRenderingClipPlane[4]; //world space clip plane when drawing
-	bool							m_bEnableRenderingClipPlane; //true to use the custom clip plane when drawing
 	virtual float *					GetRenderClipPlane( void ); // Rendering clip plane, should be 4 floats, return value of NULL indicates a disabled render clip plane
 
 protected:
@@ -1695,6 +1704,10 @@ protected:
 
 	CThreadFastMutex m_CalcAbsolutePositionMutex;
 	CThreadFastMutex m_CalcAbsoluteVelocityMutex;
+
+public:
+	float							m_fRenderingClipPlane[4]; //world space clip plane when drawing
+	bool							m_bEnableRenderingClipPlane; //true to use the custom clip plane when drawing
 
 #ifdef TF_CLIENT_DLL
 	// TF prevents drawing of any entity attached to players that aren't items in the inventory of the player.
@@ -1718,8 +1731,8 @@ public:
 	virtual void SetMaterialOverridePointer( IMaterial * );
 	virtual IMaterial *GetMaterialOverridePointer();
 	virtual const char *GetMaterialOverride();
-	virtual void StartMaterialOverride();
-	virtual void EndMaterialOverride();
+	virtual void StartMaterialOverride( bool bBrushModel, bool bDepthTexture );
+	virtual void EndMaterialOverride( bool bBrushModel, bool bDepthTexture );
 	virtual float GetCreationTime();
 	virtual bool IsPredicted() const;
 	virtual bool IsWeapon() const;
@@ -1757,6 +1770,45 @@ public:
 	virtual void *Lua_GetLuaClass();
 	virtual void VPhysicsCollision( int, gamevcollisionevent_t * );
 	virtual INextBot *GetNextBot();
+	virtual void ComputeFxBlendForView( int view );
+
+public:
+	bool						_offset1293;
+	bool						m_bOnFire;
+	float						m_CreationTime;
+	int							m_RealClassNameIndex;
+	int							m_OverrideMaterialIndex;
+	IMaterial*					m_pOverrideMaterial;
+	int							m_SubMaterialIndex[32];
+	IMaterial*					m_pOverrideSubMaterials[32];
+	GarrysMod::Lua::CLuaObject	m_GMOD_CalcAbsolutePosition;
+	int							m_iParentPhysicsNum;
+	int							m_spawnflags;
+	int							m_iGModFlags;
+	GarrysMod::Lua::CLuaObject*	m_GMOD_LuaTable;
+	GarrysMod::Lua::CLuaObject*	m_GMOD_LuaObject;
+	Vector						m_vecCustomRenderBoundsMins;
+	Vector						m_vecCustomRenderBoundsMaxs;
+	bool						m_bCustomRenderBounds;
+	bool						m_bCreationNotified;
+	bool						m_bDestroyedOnRecreateEntities;
+	bool						m_bOverrideAbsAngles;
+	QAngle						m_angOverrideAbsAngles;
+	bool						m_bOverrideAbsOrigin;
+	Vector						m_vecOverrideAbsOrigin;
+	GarrysMod::Lua::CLuaObject	_offset1664;
+	bool						m_GMOD_bool[32];
+	float						m_GMOD_float[32];
+	int							m_GMOD_int[32];
+	Vector						m_GMOD_Vector[32];
+	QAngle						m_GMOD_QAngle[32];
+	EHANDLE						m_GMOD_EHANDLE[32];
+	char						m_GMOD_String[4][512];
+	IGMODDataTable*				m_GMOD_DataTable;
+	GModLuaCallbackList_t		m_GMOD_Callbacks[GMOD_CALLBACK_COUNT];
+	int							_offset5000;
+	int							m_iCreationID;
+	int							m_iMapCreatedID;
 };
 
 EXTERN_RECV_TABLE(DT_BaseEntity);

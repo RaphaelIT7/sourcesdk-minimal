@@ -103,6 +103,7 @@ public:
 	// For now, CHUdElements declare a single priority value. They will only be hidden 
 	// by panels with a lower priority and will only lock out panels with a lower priority
 	virtual int	GetRenderGroupPriority();
+	virtual bool	LuaShouldDraw();
 
 public: // IGameEventListener Interface
 	

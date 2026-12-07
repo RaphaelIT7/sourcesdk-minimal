@@ -87,7 +87,7 @@ protected:
 	};
 
 	int			m_iAmmoType;
-	SmokeTrail	*m_pSmoke;
+	CHandle<SmokeTrail>	m_pSmoke;
 
 	bool		m_bEnabled;
 

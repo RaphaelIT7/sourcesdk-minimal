@@ -48,8 +48,8 @@ public:
 	virtual int GetWeight( void ) const;
 	virtual bool AllowsAutoSwitchTo( void ) const;
 	virtual bool AllowsAutoSwitchFrom( void ) const;
-	virtual int GetSlot( void ) const;
-	virtual int GetPosition( void ) const;
+	virtual int GetSlot( void );
+	virtual int GetPosition( void );
 	virtual char const *GetName( void ) const;
 	virtual char const *GetPrintName( void ) const;
 	virtual char const *GetHoldType() const;
@@ -66,6 +66,7 @@ public:
 	virtual void GModNPCAttackHack( void );
 
 	virtual void UpdateLuaData( bool );
+	virtual bool ShouldRunLuaHooks( void );
 	virtual bool GetPrimaryAutomatic( void ) const;
 	virtual bool GetSecondaryAutomatic( void ) const;
 	virtual void UpdateHoldType( void );

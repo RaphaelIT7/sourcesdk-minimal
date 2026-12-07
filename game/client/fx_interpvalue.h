@@ -37,12 +37,12 @@ public:
 	void InitFromCurrent( float endValue, float dt, InterpType_t type = INTERP_LINEAR );
 
 	// Find our interpolated value at the given point in time
-	float Interp( float curTime );
+	float Interp( double curTime );
 
 private:
 
-	float	m_flStartTime;
-	float	m_flEndTime;
+	double	m_flStartTime;
+	double	m_flEndTime;
 	float	m_flStartValue;
 	float	m_flEndValue;
 

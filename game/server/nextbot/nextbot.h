@@ -58,7 +58,7 @@ public:
 	// Implement this if you use MOVETYPE_CUSTOM
 	virtual void PerformCustomPhysics( Vector *pNewPosition, Vector *pNewVelocity, QAngle *pNewAngles, QAngle *pNewAngVelocity );
 
-	virtual bool BecomeRagdoll( const CTakeDamageInfo &info, const Vector &forceVector );
+	virtual bool BecomeRagdoll( const CTakeDamageInfo &info, const Vector &forceVector, CBaseEntity **ppRagdoll );
 	
 	// hook to INextBot update
 	void DoThink( void );

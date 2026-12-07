@@ -46,7 +46,7 @@ private:
 	Vector		m_vecEnd;
 	float		m_flBeamLength;
 
-	CBeam		*m_pBeam;
+	CHandle<CBeam>	m_pBeam;
 	Vector		m_posOwner;
 	Vector		m_angleOwner;
 

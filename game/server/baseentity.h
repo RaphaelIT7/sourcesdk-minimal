@@ -1451,7 +1451,7 @@ public:
 	virtual void	VPhysicsDestroyObject( void );
 	void			VPhysicsSwapObject( IPhysicsObject *pSwap );
 
-	virtual bool	GMOD_VPhysicsTest( IPhysicsObject *pPhysics );
+	virtual bool	GMOD_VPhysicsTest( IPhysicsObject *pPhysics, bool bFlag );
 
 	inline IPhysicsObject *VPhysicsGetObject( void ) const { return m_pPhysicsObject; }
 	virtual void	VPhysicsUpdate( IPhysicsObject *pPhysics );

@@ -860,6 +860,43 @@ void ConVar::ChangeStringValue( const char *tempVal, float flOldValue )
 	stackfree( pszOldValue );
 }
 
+static const char *ConVar_GetVisibleValue( int nFlags, const CUtlString &strServerValue, const char *pszString )
+{
+	if ( nFlags & FCVAR_NEVER_AS_STRING )
+		return "FCVAR_NEVER_AS_STRING";
+
+	const char *pServerValue = strServerValue.Get();
+	if ( pServerValue && *pServerValue )
+		return pServerValue;
+
+	return pszString ? pszString : "";
+}
+
+void ConVar::SetServerValue( const char *pValue )
+{
+	ConVar *pParent = m_pParent;
+
+	CUtlString strOldValue;
+	strOldValue.Set( ConVar_GetVisibleValue( pParent->m_nFlags, pParent->m_strCallbackOldValue, pParent->m_pszString ) );
+
+	float flOldValue = pParent->m_fValue;
+	const char *pServerValue = pParent->m_strCallbackOldValue.Get();
+	if ( pServerValue && *pServerValue )
+		flOldValue = (float)strtod( pServerValue, NULL );
+
+	pParent->m_strCallbackOldValue = pValue;
+
+	const char *pNewValue = ConVar_GetVisibleValue( pParent->m_nFlags, pParent->m_strCallbackOldValue, pParent->m_pszString );
+	if ( V_strcmp( strOldValue.Get(), pNewValue ) != 0 )
+	{
+		if ( pParent->m_fnChangeCallback )
+			pParent->m_fnChangeCallback( pParent, strOldValue.Get(), flOldValue );
+
+		if ( g_pCVar )
+			g_pCVar->CallGlobalChangeCallbacks( pParent, strOldValue.Get(), flOldValue );
+	}
+}
+
 //-----------------------------------------------------------------------------
 // Purpose: Check whether to clamp and then perform clamp
 // Input  : value - 

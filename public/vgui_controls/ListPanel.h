@@ -362,6 +362,9 @@ private:
 	PHandle		m_hEditModePanel;
 	int			m_iEditModeItemID;
 	int			m_iEditModeColumn;
+	int			_offset652;
+	int			_offset656;
+	int			_offset660;
 
 	void ResetColumnHeaderCommands();
 };

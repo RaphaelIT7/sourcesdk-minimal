@@ -195,8 +195,8 @@ protected:
 
 	Vector			m_vecDesiredFaceDir;
 
-	float			m_flLastSeen;
-	float			m_flPrevSeen;
+	double			m_flLastSeen;
+	double			m_flPrevSeen;
 
 	int				m_iSoundState;		// don't save this
 

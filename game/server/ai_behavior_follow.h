@@ -315,7 +315,7 @@ protected:
 	
 	CRandSimTimer					m_TimeBlockUseWaitPoint;
 	CSimTimer						m_TimeCheckForWaitPoint;
-	CAI_Hint *						m_pInterruptWaitPoint;
+	CHandle<CAI_Hint>				m_pInterruptWaitPoint;
 	
 	//---------------------------------
 

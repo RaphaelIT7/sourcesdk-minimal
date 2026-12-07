@@ -62,6 +62,7 @@ class CRenamedRecvTableInfo;
 class CMouthInfo;
 class IConVar;
 class IClientEntity;
+class ICollideable;
 class IGMODDataTable;
 class IGet;
 
@@ -519,10 +520,7 @@ public:
 	virtual const char		*GetMostRecentSaveGame( void ) = 0;
 	virtual void			SetMostRecentSaveGame( const char *lpszFilename ) = 0;
 
-	virtual void			StartXboxExitingProcess() = 0;
 	virtual bool			IsSaveInProgress() = 0;
-	virtual uint			OnStorageDeviceAttached( void ) = 0;
-	virtual void			OnStorageDeviceDetached( void ) = 0;
 
 	virtual void			ResetDemoInterpolation( void ) = 0;
 
@@ -530,7 +528,7 @@ public:
 	virtual void SetGamestatsData( CGamestatsData *pGamestatsData ) = 0;
 	virtual CGamestatsData *GetGamestatsData() = 0;
 
-#if defined( USE_SDL )
+#if defined( USE_SDL ) || !defined( _WIN32 )
 	// we need to pull delta's from the cocoa mgr, the engine vectors this for us
 	virtual void GetMouseDelta( int &x, int &y, bool bIgnoreNextMouseDelta = false ) = 0;
 #endif
@@ -557,7 +555,7 @@ public:
 	virtual void GMOD_SetTimeManipulator( float fScaleFramerate ) = 0;
 	virtual	void GMOD_SendToServer( void *data, unsigned int dataSize, bool reliable ) = 0;
 	virtual void GMOD_PlaceDecalMaterial( IMaterial *, bool, int, IClientEntity *, const Vector &, const Vector &, const color32_s &, float, float ) = 0;
-	virtual void GMOD_GetSpew( char *buffer, unsigned int bufferSize ) = 0;
+	virtual void GMOD_GetSpew( char *buffer, size_t bufferSize ) = 0;
 	virtual void GMOD_SetViewEntity( uint ) = 0;
 	virtual void GMOD_BrushMaterialOverride( IMaterial *matOverride ) = 0;
 	virtual void GMOD_R_RedownloadAllLightmaps( bool ) = 0;
@@ -573,6 +571,10 @@ public:
 	virtual void SetPlayerVoiceVolume( unsigned long long steamID64, float volume ) = 0;
 	virtual bool NET_IsHostLocal( const char* pHostName ) = 0;
 	virtual bool IsDedicatedServer() = 0;
+	virtual void GMOD_RemoveDecals( Vector *pos, float radius, int entIndex, bool bRemoveAll ) = 0;
+	virtual bool IsHostingGame() = 0;
+	virtual void SolidMoved( IClientEntity *pSolidEnt, ICollideable *pSolidCollide, const Vector *pPrevAbsOrigin, bool testSurroundingBoundsOnly ) = 0;
+	virtual void TriggerMoved( IClientEntity *pTriggerEnt, bool testSurroundingBoundsOnly ) = 0;
 
 };
 
@@ -816,6 +818,8 @@ public:
 	virtual void GMOD_RequestLuaFiles() = 0;
 	virtual void GMOD_SignOnStateChanged( int, int, int ) = 0;
 	virtual void GMOD_OnAllSoundsStoppedCL() = 0;
+	virtual void MarkEntitiesAsTouching( IClientEntity *e1, IClientEntity *e2 ) = 0;
+	virtual void GMOD_OnStringTablesRemoved() = 0;
 };
 
 #define CLIENT_DLL_INTERFACE_VERSION		"VClient017"

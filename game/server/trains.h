@@ -150,7 +150,7 @@ private:
 public:
 
 	// UNDONE: Add accessors?
-	CPathTrack	*m_ppath;
+	CHandle<CPathTrack>	m_ppath;
 	float		m_length;
 	
 #ifdef HL1_DLL	

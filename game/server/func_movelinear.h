@@ -48,7 +48,8 @@ public:
 
 	string_t	m_soundStart;			// start and looping sound
 	string_t	m_soundStop;			// stop sound
-	string_t	m_currentSound;			// sound I'm playing
+	bool		m_bStartSoundPlaying;
+	bool		m_bStopSoundPlaying;
 
 	float		m_flBlockDamage;		// Damage inflicted when blocked.
 	float		m_flStartPosition;		// Position of brush when spawned

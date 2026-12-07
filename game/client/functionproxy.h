@@ -62,6 +62,7 @@ public:
 	CFunctionProxy();
 	virtual ~CFunctionProxy();
 	virtual bool Init( IMaterial *pMaterial, KeyValues *pKeyValues );
+	virtual bool GMOD_CanBeQueued() { return true; }
 
 protected:
 	void ComputeResultType( MaterialVarType_t& resultType, int& vecSize );

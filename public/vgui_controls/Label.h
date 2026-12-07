@@ -217,6 +217,8 @@ private:
 	bool	m_bAutoWideToContents;
 	bool	m_bAutoWideDirty;
 	bool	m_bUseProportionalInsets;
+	Color	_offset474;
+	int		_offset480;
 
 };
 

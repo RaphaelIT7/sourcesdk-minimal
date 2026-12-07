@@ -109,6 +109,8 @@ public:
 	float GetTimeLastUpload() { return m_flTimeLastSaved; }			// time we last uploaded to Steam
 
 	bool WereCheatsEverOn( void ) { return m_bCheatsEverOn; }
+	void AddPanelToNotifyAch( vgui::VPANEL panel );
+	void RemovePanelFromNotifyAch( vgui::VPANEL panel );
 
 #if !defined(NO_STEAM)
 	STEAM_CALLBACK( CAchievementMgr, Steam_OnUserStatsReceived, UserStatsReceived_t, m_CallbackUserStatsReceived );

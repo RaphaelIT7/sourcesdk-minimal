@@ -37,7 +37,7 @@ public:
 	virtual void LevelInitPreEntity( void );
 	virtual void LevelInitPostEntity();
 
-	virtual void AddSoundscapeFile( const char *filename );
+	virtual void AddSoundscapeFile( const char *filename, const char *pathID );
 	int	GetSoundscapeIndex( const char *pName );
 	bool IsValidIndex( int index );
 

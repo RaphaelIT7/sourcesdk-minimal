@@ -301,7 +301,7 @@ private:
 	Vector						m_localTestAxis;
 	IPhysicsMotionController	*m_pController;
 	float						m_angularLimit;
-	CNPC_FloorTurret			*m_pParentTurret;
+	CHandle<CNPC_FloorTurret>	m_pParentTurret;
 };
 
 #endif //#ifndef NPC_TURRET_FLOOR_H

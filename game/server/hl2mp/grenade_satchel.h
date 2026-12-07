@@ -39,7 +39,7 @@ public:
 	Vector			m_vLastPosition;
 
 public:
-	CWeapon_SLAM*	m_pMyWeaponSLAM;	// Who shot me..
+	CHandle<CWeapon_SLAM>	m_pMyWeaponSLAM;	// Who shot me..
 	bool			m_bIsAttached;
 	void			Deactivate( void );
 

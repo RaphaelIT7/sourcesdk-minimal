@@ -188,8 +188,8 @@ protected:
 
 	// Movement
 	float				m_flFlyNoiseBase;
-	float				m_flEngineStallTime;
-	float				m_fNextFlySoundTime;
+	double				m_flEngineStallTime;
+	double				m_fNextFlySoundTime;
 	Vector				m_vecDiveBombDirection;		// The direction we dive bomb. Calculated at the moment of death.
 	float				m_flDiveBombRollForce;		// Used for roll while dive bombing.
 
@@ -208,7 +208,7 @@ private:
 	float					m_flLastPhysicsInfluenceTime;
 
 	// Attacks
-	SmokeTrail			*m_pSmokeTrail;
+	CHandle<SmokeTrail>	m_pSmokeTrail;
 
 protected:
 	DEFINE_CUSTOM_AI;

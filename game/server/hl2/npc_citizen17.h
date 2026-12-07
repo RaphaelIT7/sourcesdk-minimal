@@ -342,6 +342,8 @@ private:
 protected:
 #endif
 	DEFINE_CUSTOM_AI;
+
+	bool					m_bHostileToPlayer;
 };
 
 //---------------------------------------------------------

@@ -92,7 +92,6 @@ protected:
 
 private:
 	
-	void	UpdateWheelDust( void );
 	void	UpdateRadar( bool forceUpdate = false );
 
 	void	InputLockEntrance( inputdata_t &data );
@@ -124,8 +123,6 @@ private:
 	COutputEvent	m_OnHostileEnteredVehicle;	// Passenger has completed entering the vehicle
 	COutputEvent	m_OnHostileExitedVehicle;		// Passenger has completed exited the vehicle
 
-	CHandle< CParticleSystem >			m_hWheelDust[NUM_WHEEL_EFFECTS];
-	CHandle< CParticleSystem >			m_hWheelWater[NUM_WHEEL_EFFECTS];
 	CHandle< CVehicleCargoTrigger >		m_hCargoTrigger;
 	CHandle< CPhysicsProp >				m_hCargoProp;
 

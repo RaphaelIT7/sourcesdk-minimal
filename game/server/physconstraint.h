@@ -77,6 +77,8 @@ public:
 	string_t GetNameAttach1( void ){ return m_nameAttach1; }
 	string_t GetNameAttach2( void ){ return m_nameAttach2; }
 
+	virtual void SetPhysObject( int index, IPhysicsObject *pPhys );
+
 protected:	
 	void GetConstraintObjects( hl_constraint_info_t &info );
 	void SetupTeleportationHandling( hl_constraint_info_t &info );
@@ -96,6 +98,7 @@ protected:
 	float			m_minTeleportDistance;
 
 	COutputEvent	m_OnBreak;
+	IPhysicsObject	*m_pPhysObjects[2];
 };
 
 //-----------------------------------------------------------------------------

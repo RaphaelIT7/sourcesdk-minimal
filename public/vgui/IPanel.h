@@ -129,6 +129,12 @@ public:
 	// sibling pins
 	virtual void SetSiblingPin(VPANEL vguiPanel, VPANEL newSibling, byte iMyCornerToPin = 0, byte iSiblingCornerToPinTo = 0 ) = 0;
 
+	virtual bool PopupWantsFront( VPANEL vguiPanel ) = 0;
+	virtual void SetPopupWantsFront( VPANEL vguiPanel, bool bState ) = 0;
+	virtual void SetClipRect( VPANEL vguiPanel, int x0, int y0, int x1, int y1 ) = 0;
+	virtual IClientPanel *Client( VPANEL vguiPanel ) = 0;
+	virtual const char *GetModuleName( VPANEL vguiPanel ) = 0;
+
 };
 
 #define VGUI_PANEL_INTERFACE_VERSION "VGUI_Panel009"

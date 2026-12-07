@@ -68,7 +68,7 @@ bool IsInFreezeCam( void );
 //-----------------------------------------------------------------------------
 // Purpose: Base Player class
 //-----------------------------------------------------------------------------
-class C_BasePlayer : public C_BaseCombatCharacter, public CGameEventListener
+class C_BasePlayer : public C_BaseCombatCharacter
 {
 public:
 	DECLARE_CLASS( C_BasePlayer, C_BaseCombatCharacter );
@@ -80,8 +80,6 @@ public:
 	virtual			~C_BasePlayer();
 
 	virtual void	Spawn( void );
-	virtual void	SharedSpawn(); // Shared between client and server.
-	virtual bool	GetSteamID( CSteamID *pID );
 
 	// IClientEntity overrides.
 	virtual void	OnPreDataChanged( DataUpdateType_t updateType );
@@ -100,12 +98,13 @@ public:
 
 	virtual void	GetToolRecordingState( KeyValues *msg );
 
-	virtual float GetPlayerMaxSpeed();
-
 	void	SetAnimationExtension( const char *pExtension );
 
 	C_BaseViewModel		*GetViewModel( int viewmodelindex = 0, bool bObserverOK=true );
 	C_BaseCombatWeapon	*GetActiveWeapon( void ) const;
+	virtual void	SharedSpawn(); // Shared between client and server.
+	virtual bool	GetSteamID( CSteamID *pID );
+	virtual float GetPlayerMaxSpeed();
 	const char			*GetTracerType( void );
 
 	// View model prediction setup
@@ -140,9 +139,6 @@ public:
 	// Data handlers
 	virtual bool	IsPlayer( void ) const { return true; }
 	virtual int		GetHealth() const { return m_iHealth; }
-
-	int		GetBonusProgress() const { return m_iBonusProgress; }
-	int		GetBonusChallenge() const { return m_iBonusChallenge; }
 
 	// observer mode
 	virtual int			GetObserverMode() const;
@@ -183,7 +179,7 @@ public:
 
 	// Flashlight
 	void	Flashlight( void );
-	void	UpdateFlashlight( void );
+	virtual void	UpdateFlashlight( void );
 
 	// Weapon selection code
 	virtual bool				IsAllowedToSwitchWeapons( void ) { return !IsObserver(); }
@@ -275,7 +271,7 @@ public:
 	virtual void				ViewPunch( const QAngle &angleOffset );
 	void						ViewPunchReset( float tolerance = 0 );
 
-	void						UpdateButtonState( int nUserCmdButtonMask );
+	virtual void						UpdateButtonState( int nUserCmdButtonMask );
 	int							GetImpulse( void ) const;
 
 	virtual void				Simulate();
@@ -308,7 +304,7 @@ public:
 
 	bool					UsingStandardWeaponsInVehicle( void );
 
-	virtual void			SetAnimation( PLAYER_ANIM playerAnim );
+	void			SetAnimation( PLAYER_ANIM playerAnim );
 
 	double					GetTimeBase( void ) const;
 	double					GetFinalPredictedTime() const;
@@ -339,7 +335,7 @@ public:
 	virtual float GetMinFOV() const;
 
 	virtual void DoMuzzleFlash();
-	virtual void PlayPlayerJingle();
+	void PlayPlayerJingle();
 
 	virtual void UpdateStepSound( surfacedata_t *psurface, const Vector &vecOrigin, const Vector &vecVelocity  );
 	virtual void PlayStepSound( Vector &vecOrigin, surfacedata_t *psurface, float fvol, bool force );
@@ -366,7 +362,7 @@ public:
 	void SetLadderNormal( Vector vecLadderNormal ) { m_vecLadderNormal = vecLadderNormal; }
 
 	// Hints
-	virtual CHintSystem		*Hints( void ) { return NULL; }
+	CHintSystem		*Hints( void ) { return NULL; }
 	bool					ShouldShowHints( void ) { return Hints() ? Hints()->ShouldShowHints() : false; }
 	bool 					HintMessage( int hint, bool bForce = false, bool bOnlyIfClear = false ) { return Hints() ? Hints()->HintMessage( hint, bForce, bOnlyIfClear ) : false; }
 	void 					HintMessage( const char *pMessage ) { if (Hints()) Hints()->HintMessage( pMessage ); }
@@ -400,10 +396,12 @@ public:
 	
 protected:
 	fogparams_t				m_CurrentFog;
-	EHANDLE					m_hOldFogController;
+	bool					_offset9312;
 
 public:
 	int m_StuckLast;
+	EHANDLE					m_hOldFogController;
+	int					_offset9324;
 	
 	// Data for only the local player
 	CNetworkVarEmbedded( CPlayerLocalData, m_Local );
@@ -411,6 +409,8 @@ public:
 #if defined USES_ECON_ITEMS
 	CNetworkVarEmbedded( CAttributeList, m_AttributeList );
 #endif
+
+	EHANDLE					m_hTonemapController;
 
 	// Data common to all other players, too
 	CPlayerState			pl;
@@ -423,7 +423,8 @@ public:
 	EHANDLE					m_hZoomOwner;		// This is a pointer to the entity currently controlling the player's zoom
 												// Only this entity can change the zoom state once it has ownership
 	
-	char			m_szAnimExtension[32];
+	int					_offset9900;
+	int					_offset9904;
 
 	int				m_afButtonLast;
 	int				m_afButtonPressed;
@@ -466,7 +467,7 @@ protected:
 	// used by client side player footsteps 
 	surfacedata_t* GetGroundSurface();
 
-	virtual void	FireGameEvent( IGameEvent *event );
+	void	FireGameEvent( IGameEvent *event );
 
 protected:
 	// Did we just enter a vehicle this frame?
@@ -480,10 +481,8 @@ protected:
 	float			m_flFreezeFrameStartTime;	// Time at which we entered freeze frame observer mode
 	float			m_flFreezeFrameDistance;
 	bool			m_bWasFreezeFraming; 
-	float			m_flDeathTime;		// last time player died
-
 	float			m_flStepSoundTime;
-	bool			m_IsFootprintOnLeft;
+	float			m_flDeathTime;		// last time player died
 
 private:
 	// Make sure no one calls this...
@@ -497,9 +496,6 @@ private:
 	
 	float			m_flMaxspeed;
 
-	int				m_iBonusProgress;
-	int				m_iBonusChallenge;
-
 	CInterpolatedVar< Vector >	m_iv_vecViewOffset;
 
 	// Not replicated
@@ -512,17 +508,15 @@ private:
 	
 	QAngle			m_vecOldViewAngles;
 
-	bool			m_bWasFrozen;
-	int				m_flPhysics;
-
 	int				m_nTickBase;
 	int				m_nFinalPredictedTick;
 
 	EHANDLE			m_pCurrentVguiScreen;
 
 	bool			m_bFiredWeapon;
-
-
+	bool			_offset10125;
+	char			m_ButtonsArray[5];
+	bool			m_bUseWeaponsInVehicle;
 	// Player flashlight dynamic light pointers
 	CFlashlightEffect *m_pFlashlight;
 
@@ -551,11 +545,10 @@ private:
 
 	// For underwater effects
 	float							m_flWaterSurfaceZ;
-	bool							m_bResampleWaterSurface;
 	TimedEvent						m_tWaterParticleTimer;
 	CSmartPtr<WaterDebrisEffect>	m_pWaterEmitter;
-
-	bool							m_bPlayerUnderwater;
+	bool							m_bResampleWaterSurface;
+	bool						_offset11577;
 
 	friend class CPrediction;
 
@@ -582,6 +575,30 @@ protected:
 	virtual bool IsDucked( void ) const { return m_Local.m_bDucked; }
 	virtual bool IsDucking( void ) const { return m_Local.m_bDucking; }
 	virtual float GetFallVelocity( void ) { return m_Local.m_flFallVelocity; }
+public:
+	virtual bool RestrictPlayerPitch( void );
+	virtual int FlashlightIsOn( void );
+	virtual Vector GetPlayerViewOffset( bool ducked );
+	virtual float GetSprintSpeed( void );
+	virtual float GetWalkSpeed( void );
+	virtual float GetSlowWalkSpeed( void );
+	virtual float GetLadderSpeed( void );
+	virtual float GetCrouchedWalkSpeed( void );
+	virtual float GetDuckSpeed( void );
+	virtual float GetUnDuckSpeed( void );
+	virtual void SetSprintSpeed( float flVal );
+	virtual void SetWalkSpeed( float flVal );
+	virtual void SetSlowWalkSpeed( float flVal );
+	virtual void SetLadderSpeed( float flVal );
+	virtual void SetCrouchedWalkSpeed( float flVal );
+	virtual void SetDuckSpeed( float flVal );
+	virtual void SetUnDuckSpeed( float flVal );
+	virtual bool CanAttack( void );
+	virtual int MouseWheel( void );
+	virtual void SetMouseWheel( int iVal );
+	virtual float GestureEndTime( void );
+
+protected:
 	bool ForceSetupBonesAtTimeFakeInterpolation( matrix3x4_t *pBonesOut, double curtimeOffset );
 
 	float m_flLaggedMovementValue;
@@ -597,6 +614,7 @@ protected:
 	// Texture names and surface data, used by CGameMovement
 	int				m_surfaceProps;
 	surfacedata_t*	m_pSurfaceData;
+	int				_offset11640;
 	float			m_surfaceFriction;
 	char			m_chTextureType;
 
@@ -606,7 +624,6 @@ protected:
 	float			m_flNextAchievementAnnounceTime;
 
 	int				m_nForceVisionFilterFlags; // Force our vision filter to a specific setting
-	int				m_nLocalPlayerVisionFlags;
 
 #if defined USES_ECON_ITEMS
 	// Wearables
@@ -623,6 +640,20 @@ private:
 	};
 	// One for left and one for right side of step
 	StepSoundCache_t		m_StepSoundCache[ 2 ];
+
+	EHANDLE					m_hColorCorrectionCtrl;
+	int						_offset12004;
+	Vector					_offset12008;
+	bool					_offset12020;
+	bool					m_bDisableWorldClicking;
+	bool					m_bPlayerUnderwater;
+	char					_offset12023;
+	Vector					_offset12024;
+	EHANDLE					m_hViewEntity;
+	Vector					_offset12040;
+	Vector					_offset12052;
+	Vector					_offset12064;
+	Vector					_offset12076;
 
 public:
 

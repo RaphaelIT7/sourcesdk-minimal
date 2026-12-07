@@ -127,7 +127,7 @@ protected:
 
 	float		m_flGracePeriodEndsAt;
 
-	SporeTrail *m_pSporeTrail;
+	CHandle<SporeTrail>	m_pSporeTrail;
 };
 
 extern CGrenadeBugBait *BugBaitGrenade_Create( const Vector &position, const QAngle &angles, const Vector &velocity, const QAngle &angVelocity, CBaseEntity *owner );

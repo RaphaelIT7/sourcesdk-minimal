@@ -30,17 +30,13 @@ public:
 	C_HL2PlayerLocalData();
 
 	float	m_flSuitPower;
-	bool	m_bZooming;
 	int		m_bitsActiveDevices;
 	int		m_iSquadMemberCount;
 	int		m_iSquadMedicCount;
 	bool	m_fSquadInFollowMode;
+	bool	m_bZooming;
 	bool	m_bWeaponLowered;
 	bool	m_bDisplayReticle;
-#ifdef HL2_EPISODIC
-	float	m_flFlashBattery;
-	Vector	m_vecLocatorOrigin;
-#endif
 
 	// Ladder related data
 	EHANDLE			m_hLadder;

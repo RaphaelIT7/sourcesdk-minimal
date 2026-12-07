@@ -134,6 +134,7 @@ public:
 	virtual void Undo();
 	virtual void SaveUndoState();
 	virtual void SetFont(HFont font);
+	virtual HFont GetFont();
 	virtual void SetTextHidden(bool bHideText);
 	virtual void SetEditable(bool state);
 	virtual bool IsEditable();
@@ -314,6 +315,7 @@ private:
 public:
 	virtual void GetTextRange( wchar_t *buf, int from, int numchars );	// copy a portion of the text to the buffer and add zero-termination
 	virtual void GetTextRange( char *buf, int from, int numchars );	// copy a portion of the text to the buffer and add zero-termination
+	virtual void DrawTextEntryText( Color textColor, Color selectionColor, Color cursorColor );
 
 private:
 
@@ -379,10 +381,13 @@ private:
 	Menu				*m_pIMECandidates;
 	int					m_hPreviousIME;
 	bool				m_bDrawLanguageIDAtLeft;
+	bool				_offset1629;
 	int					m_nLangInset;
 
 	bool				m_bUseFallbackFont : 1;
 	HFont				m_hFallbackFont;
+	int					_offset1644;
+	bool				_offset1648;
 };
 
 }

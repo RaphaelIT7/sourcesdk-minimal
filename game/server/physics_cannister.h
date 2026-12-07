@@ -120,7 +120,7 @@ public:
 	Vector				m_thrustOrigin;
 	CThrustController	m_thruster;
 	IPhysicsMotionController *m_pController;
-	CSteamJet			*m_pJet;
+	CHandle<CSteamJet>	m_pJet;
 	bool				m_active;
 	float				m_thrustTime;
 	float				m_damage;

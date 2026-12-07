@@ -97,8 +97,6 @@ protected:
 	float						m_flThrottle;
 	int							m_nBoostTimeLeft;
 	int							m_nHasBoost;
-	int							m_nScannerDisabledWeapons;
-	int							m_nScannerDisabledVehicle;
 
 	// timers/flags for flashing icons on hud
 	int							m_iFlashTimer;
@@ -128,6 +126,7 @@ protected:
 	CHandle<C_BasePlayer>		m_hPrevPlayer;
 
 	ViewSmoothingData_t			m_ViewSmoothingData;
+	bool						m_bLocked;
 };
 
 

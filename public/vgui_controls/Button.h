@@ -194,6 +194,10 @@ protected:
 	KeyValues *GetActionMessage();
 	void PlayButtonReleasedSound();
 
+public:
+	virtual void SetSelectedCheckFunc( bool (*pFunc)( Panel * ) );
+	virtual void SetImage( const char *pImage );
+
 protected:
 	enum ButtonFlags_t
 	{
@@ -211,6 +215,7 @@ protected:
 	};
 
 	CUtlFlags< unsigned short > _buttonFlags;	// see ButtonFlags_t
+	short		_offset494;
 	int                _mouseClickMask;
 	KeyValues		  *_actionMessage;
 	ActivationType_t   _activationType;
@@ -231,6 +236,9 @@ protected:
 	unsigned short	   m_sArmedSoundName, m_sDepressedSoundName, m_sReleasedSoundName;
 	bool m_bSelectionStateSaved;
 	bool m_bStaySelectedOnClick;
+	bool _offset570;
+	int _offset572;
+	int _offset576;
 };
 
 } // namespace vgui

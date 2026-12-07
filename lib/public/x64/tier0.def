@@ -344,6 +344,7 @@ Plat_ctime
 Plat_gmtime
 Plat_localtime
 Plat_timegm
+PrintMapIO
 ReleaseThreadHandle
 ReportProgress
 RunTSListTests

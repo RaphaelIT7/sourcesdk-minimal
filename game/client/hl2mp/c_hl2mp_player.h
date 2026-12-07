@@ -66,14 +66,14 @@ public:
 	virtual const QAngle& EyeAngles( void );
 
 	
-	bool	CanSprint( void );
-	void	StartSprinting( void );
-	void	StopSprinting( void );
-	void	HandleSpeedChanges( void );
-	void	UpdateLookAt( void );
+	virtual bool	CanSprint( void );
+	virtual void	StartSprinting( void );
+	virtual void	StopSprinting( void );
+	virtual void	HandleSpeedChanges( void );
+	virtual void	UpdateLookAt( void );
 	void	Initialize( void );
-	int		GetIDTarget() const;
-	void	UpdateIDTarget( void );
+	virtual int		GetIDTarget() const;
+	virtual void	UpdateIDTarget( void );
 	void	PrecacheFootStepSounds( void );
 	const char	*GetPlayerModelSoundPrefix( void );
 
@@ -90,7 +90,8 @@ private:
 	
 	C_HL2MP_Player( const C_HL2MP_Player & );
 
-	CPlayerAnimState m_PlayerAnimState;
+	int		m_iLastIDEntIndex;
+	class CHL2MPPlayerAnimState *m_PlayerAnimState;
 
 	QAngle	m_angEyeAngles;
 
@@ -105,7 +106,7 @@ private:
 	float m_headPitchMin;
 	float m_headPitchMax;
 
-	bool m_isInit;
+	bool m_fIsWalking;
 	Vector m_vLookAtTarget;
 
 	float m_flLastBodyYaw;
@@ -121,10 +122,9 @@ private:
 
 	void ReleaseFlashlight( void );
 	Beam_t	*m_pFlashlightBeam;
+	CFlashlightEffect	*m_pFlashlight;
 
-	CNetworkVar( HL2MPPlayerState, m_iPlayerState );	
-
-	bool m_fIsWalking;
+	HL2MPPlayerState	m_iPlayerState;
 };
 
 inline C_HL2MP_Player *ToHL2MPPlayer( CBaseEntity *pEntity )

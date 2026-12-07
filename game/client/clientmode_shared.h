@@ -66,7 +66,7 @@ public:
 	virtual void	Disable();
 	virtual void	Layout();
 
-	virtual void	ReloadScheme( bool flushLowLevel );
+	virtual void	ReloadScheme();
 	virtual void	OverrideView( CViewSetup *pSetup );
 	virtual bool	ShouldDrawDetailObjects( );
 	virtual bool	ShouldDrawEntity(C_BaseEntity *pEnt);
@@ -109,6 +109,8 @@ public:
 
 	virtual int HandleSpectatorKeyInput( int down, ButtonCode_t keynum, const char *pszCurrentBinding );
 
+	virtual CBaseHudChat *GetHUDChatPanel();
+
 	virtual void	ComputeVguiResConditions( KeyValues *pkvConditions ) OVERRIDE;
 
 	//=============================================================================
@@ -132,7 +134,6 @@ public:
 
 	virtual bool	IsInfoPanelAllowed() OVERRIDE { return true; }
 	virtual void	InfoPanelDisplayed() OVERRIDE { }
-	virtual bool	IsHTMLInfoPanelAllowed() OVERRIDE { return true; }
 
 protected:
 	CBaseViewport			*m_pViewport;

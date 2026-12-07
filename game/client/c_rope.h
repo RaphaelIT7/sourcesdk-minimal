@@ -231,6 +231,12 @@ private:
 	bool			m_bPhysicsInitted : 1;				// It waits until all required entities are 
 	// present to start simulating and rendering.
 
+	int			m_nRopeIndex;
+	short			m_iEndBone;
+	short			m_iStartBone;
+	Vector			m_vecStartOffset;
+	Vector			m_vecEndOffset;
+
 	friend class CRopeManager;
 };
 

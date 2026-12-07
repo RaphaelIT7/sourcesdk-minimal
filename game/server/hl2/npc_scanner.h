@@ -110,7 +110,7 @@ public:
 	//  Photographing
 	// ------------------------
 	float			m_fNextPhotographTime;
-	CSprite*		m_pEyeFlash;
+	CHandle<CSprite>	m_pEyeFlash;
 
 	void			TakePhoto( void );
 	void			BlindFlashTarget( CBaseEntity *pTarget );

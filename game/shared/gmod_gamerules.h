@@ -16,6 +16,8 @@
 #endif
 
 
+class CLuaObject;
+
 //
 // gmod_gamerules.h
 //
@@ -25,10 +27,28 @@ class CGMODRules : public CHL2MPRules
 public:
 	DECLARE_CLASS( CGMODRules, CHL2MPRules );
 
-	virtual void LevelInitPreEntity();
-
 	CGMODRules();
 	virtual ~CGMODRules() {};
+
+#ifdef CLIENT_DLL
+
+	virtual void Update( float frametime );
+	virtual bool ShouldCollide( int, int );
+	virtual const unsigned char* GetEncryptionKey();
+	virtual void Precache();
+	virtual void Think();
+	virtual void CreateStandardEntities();
+	virtual void DeathNotice( C_BasePlayer *pVictim, const CTakeDamageInfo &info );
+	virtual const char* GetGameDescription();
+	virtual void ClientDisconnected( edict_t *pClient );
+	virtual bool ClientCommand( C_BaseEntity *pEdict, const CCommand &args );
+	virtual bool FPlayerCanTakeDamage( C_BasePlayer *pPlayer, C_BaseEntity *pAttacker );
+	virtual bool ShouldAutoAim( C_BasePlayer *pPlayer, edict_t *target );
+	virtual bool FlPlayerFallDeathDoesScreenFade( C_BasePlayer *pl );
+
+#else
+
+	virtual void LevelInitPreEntity();
 
 	virtual bool ShouldCollide( int, int );
 	virtual const unsigned char* GetEncryptionKey();
@@ -39,7 +59,7 @@ public:
 	virtual const char* GetGameDescription();
 	virtual void ClientDisconnected( edict_t *pClient );
 	virtual float FlPlayerFallDamage( CBasePlayer *pPlayer );
-	virtual bool FPlayerCanTakeDamage( CBasePlayer *pPlayer, CBaseEntity *pAttacker, const CTakeDamageInfo &info );
+	virtual bool FPlayerCanTakeDamage( CBasePlayer *pPlayer, CBaseEntity *pAttacker );
 	virtual bool ShouldAutoAim( CBasePlayer *pPlayer, edict_t *target );
 	virtual bool FlPlayerFallDeathDoesScreenFade( CBasePlayer *pl );
 	virtual bool ClientCommand( CBaseEntity *pEdict, const CCommand &args );
@@ -52,8 +72,10 @@ public:
 	virtual const char* AIClassText( int classType );
 	virtual void CreateStandardEntities();
 	virtual bool ShouldBurningPropsEmitLight();
-	virtual void CleanUpMap();
+	virtual void CleanUpMap( CLuaObject &callback );
 	virtual bool IsAlyxInDarknessMode();
+
+#endif
 
 private:
 

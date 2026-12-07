@@ -57,7 +57,6 @@ public:
 	virtual void Initialize( IFileSystem* ) = 0;
 	virtual void ShutDown() = 0;
 	virtual void RunSteamCallbacks() = 0;
-	virtual void ResetSteamAPIs() = 0;
 	virtual void SetMotionSensor( IMotionSensor* ) = 0;
 	virtual IMotionSensor* MotionSensor() = 0;
 	virtual int Version() = 0;
@@ -65,10 +64,10 @@ public:
 	virtual const char* SteamBranch() = 0;
 	virtual IGMod_Audio* Audio() = 0;
 	virtual const char* VersionTimeStr() = 0;
-	virtual IAnalytics Analytics() = 0;
+	virtual IAnalytics* Analytics() = 0;
 	virtual void UpdateRichPresense( const char* status ) = 0;
 	virtual void ResetRichPresense() = 0;
-	virtual const char* BaseDir() = 0; // ToDo: Check if this is dedicated server only
+	virtual const char* BaseDir() = 0;
 	virtual void FilterText(const char*, char*, int, ETextFilteringContext, CSteamID) = 0;
 };
 

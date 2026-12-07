@@ -26,7 +26,6 @@ Coroutine_GetCurrentlyActive
 Coroutine_GetStackDepth
 Coroutine_IsActive
 Coroutine_ReleaseThreadMemory
-Coroutine_Test
 Coroutine_ValidateGlobals
 Coroutine_YieldToMain
 CreateInterface

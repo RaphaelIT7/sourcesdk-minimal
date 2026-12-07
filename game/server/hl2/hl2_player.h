@@ -210,7 +210,7 @@ public:
 	bool				ShouldKeepLockedAutoaimTarget( EHANDLE hLockedTarget );
 
 	virtual int			GiveAmmo( int nCount, int nAmmoIndex, bool bSuppressSound);
-	virtual bool		BumpWeapon( CBaseCombatWeapon *pWeapon );
+	virtual bool		BumpWeapon( CBaseCombatWeapon *pWeapon, bool bCheckVisible );
 	
 	virtual bool		Weapon_CanUse( CBaseCombatWeapon *pWeapon );
 	virtual void		Weapon_Equip( CBaseCombatWeapon *pWeapon );
@@ -238,7 +238,7 @@ public:
 	// physics interactions
 	virtual void		PickupObject( CBaseEntity *pObject, bool bLimitMassAndSize );
 	virtual	bool		IsHoldingEntity( CBaseEntity *pEnt );
-	virtual void		ForceDropOfCarriedPhysObjects( CBaseEntity *pOnlyIfHoldindThis );
+	virtual void		ForceDropOfCarriedPhysObjects( CBaseEntity *pOnlyIfHoldindThis, bool bFlag );
 	virtual float		GetHeldObjectMass( IPhysicsObject *pHeldObject );
 
 	virtual bool		IsFollowingPhysics( void ) { return (m_afPhysicsFlags & PFLAG_ONBARNACLE) > 0; }

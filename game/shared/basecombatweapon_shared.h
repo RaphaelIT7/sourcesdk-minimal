@@ -55,7 +55,8 @@ class CUserCmd;
 // Put this in your derived class definition to declare it's activity table
 // UNDONE: Cascade these?
 #define DECLARE_ACTTABLE()		static acttable_t m_acttable[];\
-	virtual acttable_t *ActivityList( int &iActivityCount ) OVERRIDE;
+	virtual acttable_t *ActivityList() OVERRIDE;\
+	virtual int ActivityListCount() OVERRIDE;
 
 // You also need to include the activity table itself in your class' implementation:
 // e.g.
@@ -72,7 +73,8 @@ class CUserCmd;
 // activity table.
 // UNDONE: Cascade these?
 #define IMPLEMENT_ACTTABLE(className) \
-	acttable_t *className::ActivityList( int &iActivityCount ) { iActivityCount = ARRAYSIZE(m_acttable); return m_acttable; }
+	acttable_t *className::ActivityList() { return m_acttable; } \
+	int className::ActivityListCount() { return ARRAYSIZE(m_acttable); }
 
 typedef struct
 {
@@ -215,17 +217,6 @@ public:
 	virtual void 			DefaultTouch( CBaseEntity *pOther );	// default weapon touch
 	virtual void			GiveTo( CBaseEntity *pOther );
 
-	// HUD Hints
-#if defined( CLIENT_DLL )
-	virtual bool			ShouldDisplayAltFireHUDHint();
-	virtual void			DisplayAltFireHudHint();	
-	virtual void			RescindAltFireHudHint(); ///< undisplay the hud hint and pretend it never showed.
-
-	virtual bool			ShouldDisplayReloadHUDHint();
-	virtual void			DisplayReloadHudHint();
-	virtual void			RescindReloadHudHint();
-#endif
-
 	// Weapon client handling
 	virtual void			SetViewModelIndex( int index = 0 );
 	virtual bool			SendWeaponAnim( int iActivity );
@@ -247,8 +238,8 @@ public:
 	bool					UsesSecondaryAmmo( void );					// returns true if the weapon actually uses secondary ammo
 	void					GiveDefaultAmmo( void );
 	
-	virtual bool			CanHolster( void ) const { return TRUE; };		// returns true if the weapon can be holstered
-	virtual bool			DefaultDeploy( char *szViewModel, char *szWeaponModel, int iActivity, char *szAnimExt );
+	virtual bool			CanHolster( void ) { return TRUE; };		// returns true if the weapon can be holstered
+	virtual bool			DefaultDeploy( char *szViewModel, char *szWeaponModel, int iActivity );
 	virtual bool			CanDeploy( void ) { return true; }			// return true if the weapon's allowed to deploy
 	virtual bool			Deploy( void );								// returns true is deploy was successful
 	virtual bool			Holster( CBaseCombatWeapon *pSwitchingTo = NULL );
@@ -289,7 +280,7 @@ public:
 	bool					DefaultReload( int iClipSize1, int iClipSize2, int iActivity );
 	bool					ReloadsSingly( void ) const;
 
-	virtual bool			AutoFiresFullClip( void ) const { return false; }
+	virtual bool			AutoFiresFullClip( void ) { return false; }
 	virtual void			UpdateAutoFire( void );
 
 	// Weapon firing
@@ -303,9 +294,6 @@ public:
 	virtual float			GetDefaultAnimSpeed( void ) { return 1.0; }
 
 	// Bullet launch information
-#if defined( CLIENT_DLL )
-	virtual int				GetBulletType( void );
-#endif
 	virtual const Vector&	GetBulletSpread( void );
 	virtual Vector			GetBulletSpread( WeaponProficiency_t proficiency )		{ return GetBulletSpread(); }
 	virtual float			GetSpreadBias( WeaponProficiency_t proficiency )			{ return 1.0; }
@@ -321,8 +309,8 @@ public:
 
 	// Autoaim
 #if defined( CLIENT_DLL )
-	virtual float			GetMaxAutoAimDeflection() { return 0.99f; }
-	virtual float			WeaponAutoAimScale() { return 1.0f; } // allows a weapon to influence the perceived size of the target's autoaim radius.
+	float			GetMaxAutoAimDeflection() { return 0.99f; }
+	float			WeaponAutoAimScale() { return 1.0f; } // allows a weapon to influence the perceived size of the target's autoaim radius.
 #endif
 
 	// TF Sprinting functions
@@ -349,10 +337,7 @@ public:
 
 	// Returns information about the various control panels
 #if defined( CLIENT_DLL )
-	virtual void 			GetControlPanelInfo( int nPanelIndex, const char *&pPanelName );
-	virtual void			GetControlPanelClassName( int nPanelIndex, const char *&pPanelName );
-
-	virtual bool			ShouldShowControlPanels( void ) { return true; }
+	bool				ShouldShowControlPanels( void ) { return true; }
 #endif
 
 	void					Lock( float lockTime, CBaseEntity *pLocker );
@@ -369,9 +354,6 @@ public:
 	const FileWeaponInfo_t	&GetWpnData( void ) const;
 	virtual const char		*GetViewModel( int viewmodelindex = 0 ) const;
 	virtual const char		*GetWorldModel( void ) const;
-#if defined( CLIENT_DLL )
-	virtual const char		*GetAnimPrefix( void ) const;
-#endif
 	virtual int				GetMaxClip1( void ) const;
 	virtual int				GetMaxClip2( void ) const;
 	virtual int				GetDefaultClip1( void ) const;
@@ -381,8 +363,8 @@ public:
 	virtual bool			AllowsAutoSwitchFrom( void ) const;
 	virtual bool			ForceWeaponSwitch( void ) const { return false; }
 	virtual int				GetWeaponFlags( void ) const;
-	virtual int				GetSlot( void ) const;
-	virtual int				GetPosition( void ) const;
+	virtual int				GetSlot( void );
+	virtual int				GetPosition( void );
 	virtual char const		*GetName( void ) const;
 	virtual char const		*GetPrintName( void ) const;
 	virtual char const		*GetShootSound( int iIndex ) const;
@@ -413,16 +395,10 @@ public:
 #if defined( CLIENT_DLL )
 	virtual CHudTexture const	*GetSpriteActive( void ) const;
 	virtual CHudTexture const	*GetSpriteInactive( void ) const;
-	virtual CHudTexture const	*GetSpriteAmmo( void ) const;
-	virtual CHudTexture const	*GetSpriteAmmo2( void ) const;
-	virtual CHudTexture const	*GetSpriteCrosshair( void ) const;
-	virtual CHudTexture const	*GetSpriteAutoaim( void ) const;
-	virtual CHudTexture const	*GetSpriteZoomedCrosshair( void ) const;
-	virtual CHudTexture const	*GetSpriteZoomedAutoaim( void ) const;
 #endif
 
 	virtual Activity		ActivityOverride( Activity baseAct, bool *pRequired );
-	virtual	acttable_t*		ActivityList( int &iActivityCount ) { return NULL; }
+	virtual	acttable_t*		ActivityList() { return NULL; }
 	virtual int 			ActivityListCount( void );
 
 	virtual void			PoseParameterOverride( bool bReset );
@@ -440,7 +416,9 @@ public:
 	virtual void			FallThink( void );						// make the weapon fall to the ground after spawning
 
 	// Weapon spawning
+#if !defined( CLIENT_DLL )
 	bool					IsConstrained() { return m_pConstraint != NULL; }
+#endif
 	bool					IsInBadPosition ( void );				// Is weapon in bad position to pickup?
 	bool					RepositionWeapon ( void );				// Attempts to reposition the weapon in a location where it can be
 	virtual void			Materialize( void );					// make a weapon visible and tangible
@@ -505,7 +483,7 @@ public:
 	virtual void			RestartParticleEffect( void ) {}
 
 	virtual void			Redraw(void);
-	virtual void			ViewModelDrawn( CBaseViewModel *pViewModel );
+	virtual void			ViewModelDrawn( CBaseViewModel *pViewModel, int flags );
 	// Get the position that bullets are seen coming out. Note: the returned values are different
 	// for first person and third person.
 	bool					GetShootPosition( Vector &vOrigin, QAngle &vAngles );
@@ -550,6 +528,7 @@ public:
 	virtual int				DrawOverriddenViewmodel( C_BaseViewModel *pViewmodel, int flags ) { return 0; };
 	bool					WantsToOverrideViewmodelAttachments( void ) { return false; }
 #endif
+	virtual void			ThirdPersonSwitch( bool bThirdperson );
 
 #endif // End client-only methods
 
@@ -559,6 +538,7 @@ public:
 
 	virtual void			HideThink( void );
 	virtual bool			CanReload( void );
+	IMPLEMENT_NETWORK_VAR_FOR_DERIVED( m_nNextThinkTick );
 	virtual void			RenderScreen( void );
 
 	// Gmod functions
@@ -569,8 +549,23 @@ public:
 	virtual double 			GetLastShootTime( void );
 	virtual void 			UpdateLastShootTime( double );
 	virtual float 			GetFOV( float );
-	virtual void 			ForcePlayerPickup( CBaseEntity* );
-	virtual void 			OnRangeAttack1( void );
+#if defined( CLIENT_DLL )
+	virtual bool			GetTracerOrigin( Vector &vecOrigin );
+	virtual int				OverrideMouseInput();
+	virtual int				DrawWeaponSelection( int x, int y, int wide, int tall, int alpha );
+	virtual void			DrawHUD();
+	virtual void			DrawHUDBackground();
+	virtual bool			ShouldDrawAmmo();
+	virtual float			GetViewModelFOV( float );
+	virtual float			GetSwayScale();
+	virtual float			GetWeaponBobScale();
+	virtual bool			ShouldFlipViewModel( unsigned int, bool );
+	virtual bool			ShouldDrawAccurateCrosshair();
+	virtual int				DrawCrosshair( float, float );
+#else
+	virtual void			ForcePlayerPickup( CBasePlayer* );
+	virtual void			OnRangeAttack1( void );
+#endif
 	virtual void 			GModNPCAttackHack( void );
 	virtual bool 			WasDropped( void );
 	virtual void 			MarkAsDropped( void );
@@ -632,8 +627,6 @@ private:
 
 public:
 
-	IMPLEMENT_NETWORK_VAR_FOR_DERIVED( m_nNextThinkTick );
-
 #ifdef CLIENT_DLL
 	static void				RecvProxy_WeaponState( const CRecvProxyData *pData, void *pStruct, void *pOut );
 #endif
@@ -660,10 +653,12 @@ public:
 	float					m_flUnlockTime;
 	EHANDLE					m_hLocker;				// Who locked this weapon.
 
+#if !defined( CLIENT_DLL )
 	IPhysicsConstraint		*GetConstraint() { return m_pConstraint; }
 
 private:
 	IPhysicsConstraint		*m_pConstraint;
+#endif
 
 	// Server only
 #if !defined( CLIENT_DLL )
@@ -687,6 +682,9 @@ private:
 
 protected:	
 	int						m_iOldState;
+
+	double					m_flLastShootTime;
+	bool					m_bWasDropped;
 
 #endif // End Client .dll only
 };

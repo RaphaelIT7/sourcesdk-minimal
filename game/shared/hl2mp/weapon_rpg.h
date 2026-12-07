@@ -88,6 +88,7 @@ protected:
 
 private:
 	float					m_flGracePeriodEndsAt;
+	bool					m_bShotDown;
 
 	DECLARE_DATADESC();
 };
@@ -226,7 +227,7 @@ public:
 
 	virtual void	NotifyShouldTransmit( ShouldTransmitState_t state );
 	virtual int		DrawModel( int flags );
-	virtual void	ViewModelDrawn( C_BaseViewModel *pBaseViewModel );
+	virtual void	ViewModelDrawn( C_BaseViewModel *pBaseViewModel, int flags );
 	virtual bool	IsTranslucent( void );
 
 	void			InitBeam( void );
@@ -257,6 +258,7 @@ protected:
 
 #ifndef CLIENT_DLL
 	CHandle<CLaserDot>	m_hLaserDot;
+	Vector				m_vecNPCLaserDot;
 #endif
 
 private:

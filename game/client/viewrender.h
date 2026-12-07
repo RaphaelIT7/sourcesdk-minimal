@@ -350,6 +350,7 @@ protected:
 
 public:
 					CViewRender();
+	virtual void	DrawViewModels( const CViewSetup &view, bool drawViewmodel, ERenderDepthMode nDepthMode );
 	virtual			~CViewRender( void ) {}
 
 // Implementation of IViewRender interface
@@ -438,7 +439,6 @@ private:
 
 	// Drawing primitives
 	bool			ShouldDrawViewModel( bool drawViewmodel );
-	void			DrawViewModels( const CViewSetup &view, bool drawViewmodel );
 
 	void			PerformScreenSpaceEffects( int x, int y, int w, int h );
 

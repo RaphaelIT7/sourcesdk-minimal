@@ -392,7 +392,7 @@ private:
 									bool bMax = false, float fMax = false, FnChangeCallback_t callback = 0 );
 
 	// Needed for Gmod, or else it causes a crash on level Shutdown.
-	virtual void				SetServerValue( const char* pName ) {};
+	virtual void				SetServerValue( const char *pValue );
 
 	// Used internally by OneTimeInit to initialize.
 	virtual void				Init();

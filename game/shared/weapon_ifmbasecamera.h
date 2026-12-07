@@ -38,7 +38,7 @@ public:
 #ifdef CLIENT_DLL
 	// Client code
 public:
-	virtual void	ViewModelDrawn( CBaseViewModel *pBaseViewModel );
+	virtual void	ViewModelDrawn( CBaseViewModel *pBaseViewModel, int flags );
 	virtual void	DrawCrosshair( );
 	virtual int		DrawModel( int flags );
 	virtual void	OnDataChanged( DataUpdateType_t updateType );

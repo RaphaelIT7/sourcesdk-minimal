@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 class IGModLanguage
@@ -10,6 +11,6 @@ public:
 	// Just a wrapper to translate the steam language key into one recognized by GMod -> calls if found ChangeLanguage
 	virtual void ChangeLanguage_Steam( const char *pszLanguage ) = 0;
 	virtual void ReloadLanguage() = 0;
-	virtual bool GetString( const char *pszPhraseKey, wchar_t *pszPhraseOut, uint32_t nPhraseOutLength ) = 0;
+	virtual bool GetString( const char *pszPhraseKey, wchar_t *pszPhraseOut, size_t nPhraseOutLength ) = 0;
 	virtual void UpdateSourceEngineLanguage() = 0;
 };

@@ -45,6 +45,8 @@ public:
     //=============================================================================
 
 	virtual const char *GetHolidayString() = 0;
+
+	virtual bool GMOD_CanShowGameUI() = 0;
 };
 
 #define GAMECLIENTEXPORTS_INTERFACE_VERSION "GameClientExports001"

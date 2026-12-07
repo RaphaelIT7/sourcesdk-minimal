@@ -217,6 +217,9 @@ public:
 
 #define PARTICLE_SYSTEM_QUERY_INTERFACE_VERSION "VParticleSystemQuery001"
 
+class FourRays;
+struct RayTracingResult;
+
 class IParticleSystemQuery : public IAppSystem
 {
 public:
@@ -243,6 +246,11 @@ public:
 		return true;
 	}
 
+	virtual int GetRayTraceEnvironmentFromName( const char *pszRtEnvName )
+	{
+		return 0;
+	}
+
 	virtual int GetCollisionGroupFromName( const char *pszCollisionGroupName )
 	{
 		return 0;											// == COLLISION_GROUP_NONE
@@ -257,18 +265,36 @@ public:
 		Vector *pPntsOut,
 		Vector vecDirectionBias,
 		Vector *pHitBoxRelativeCoordOut = NULL,
-		int *pHitBoxIndexOut = NULL ) = 0;
+		int *pHitBoxIndexOut = NULL,
+		int nDesiredHitbox = -1,
+		const char *pszHitBoxName = NULL ) = 0;
+
+	virtual void GetClosestControllingObjectHitBox(
+		CParticleCollection *pParticles,
+		int nControlPointNumber,
+		int nNumPtsOut,
+		float flBBoxScale,
+		Vector *pPntOut,
+		Vector *pHitBoxRelativeCoordOut,
+		int *pHitBoxIndexOut,
+		int nDesiredHitbox = -1,
+		const char *pszHitBoxName = NULL ) = 0;
 
 
 	virtual int GetControllingObjectHitBoxInfo(
 		CParticleCollection *pParticles,
 		int nControlPointNumber,
 		int nBufSize,										// # of output slots available
-		ModelHitBoxInfo_t *pHitBoxOutputBuffer )
+		ModelHitBoxInfo_t *pHitBoxOutputBuffer,
+		const char *pszHitBoxName = NULL )
 	{
 		// returns number of hit boxes output
 		return 0;
 	}
+
+	virtual void TraceAgainstRayTraceEnv( int nEnvNumber,
+		const FourRays &rays, fltx4 TMin, fltx4 TMax,
+		RayTracingResult *pRsltOut, int32 nSkipId ) const = 0;
 
 	virtual Vector GetLocalPlayerPos( void )
 	{
@@ -282,9 +308,39 @@ public:
 		*pUp = vec3_origin;
 	}
 
+	virtual Vector GetCurrentViewOrigin( void )
+	{
+		return vec3_origin;
+	}
+
+	virtual int GetActivityNumber( void *pModel, const char *pszActivityName )
+	{
+		return -1;
+	}
+
 	virtual float GetPixelVisibility( int *pQueryHandle, const Vector &vecOrigin, float flScale ) = 0;
 
 	virtual void SetUpLightingEnvironment( const Vector& pos )
+	{
+	}
+
+	virtual void *GetModel( const char *pszModelName )
+	{
+		return NULL;
+	}
+
+	virtual void DrawModel( void *pModel, const matrix3x4_t &mModelToWorld,
+		CParticleCollection *pParticles, int nSkin, int nBody, int nSequence,
+		int nLOD, int nFlags, float flCycle, float flAlpha, float flScale,
+		float flBrightness, float flFade )
+	{
+	}
+
+	virtual void BeginDrawModels( int nNumModels, const Vector &vecCenter, CParticleCollection *pParticles )
+	{
+	}
+
+	virtual void FinishDrawModels( CParticleCollection *pParticles )
 	{
 	}
 };
@@ -522,6 +578,7 @@ public:
 //	virtual void DestroyInstance( CParticleOperatorInstance *pInstance ) const = 0;
 	virtual const DmxElementUnpackStructure_t* GetUnpackStructure() const = 0;
 	virtual ParticleOperatorId_t GetId() const = 0;
+	virtual uint32 GetFilter() const = 0;
 	virtual bool IsObsolete() const = 0;
 	virtual size_t GetClassSize() const = 0;
 
@@ -826,6 +883,11 @@ public:
 	virtual ParticleOperatorId_t GetId() const
 	{
 		return m_Id;
+	}
+
+	virtual uint32 GetFilter() const
+	{
+		return 0;
 	}
 
 	virtual CParticleOperatorInstance *CreateInstance( const DmObjectId_t &id ) const
@@ -1273,11 +1335,12 @@ public:
 
 	int m_nPaddedActiveParticles;	// # of groups of 4 particles
 	float m_flCurTime;				// accumulated time
+	float m_flPrevSimTime;
 
 	int m_nActiveParticles;			// # of active particles
 	float m_flDt;
 	float m_flPreviousDt;
-	float m_flNextSleepTime;								// time to go to sleep if not drawn
+	double m_flNextSleepTime;								// time to go to sleep if not drawn
 
 	CUtlReference< CParticleSystemDefinition > m_pDef;
 	int m_nAllocatedParticles;
@@ -1317,6 +1380,7 @@ protected:
 	bool m_bBoundsValid;
 	Vector m_MinBounds;
 	Vector m_MaxBounds;
+	Vector m_Center;										// average of particle centers
 	int m_nHighestCP;  //Highest CP set externally.  Needs to assert if a system calls to an unassigned CP.
 
 private:
@@ -1337,6 +1401,7 @@ private:
 	float *m_pConstantAttributes;
 
 	uint64 m_nControlPointReadMask;							// Mask indicating which control points have been accessed
+	uint64 m_nControlPointNonPositionalMask;
 	int m_nParticleFlags;									// PCFLAGS_xxx
 	bool m_bIsScrubbable : 1;
 	bool m_bIsRunningInitializers : 1;
@@ -1353,8 +1418,6 @@ private:
 	// How many frames have we drawn?
 	int m_nDrawnFrames;
 	int m_nSimulatedFrames;
-
-	Vector m_Center;										// average of particle centers
 
 	// Used to assign unique ids to each particle
 	int m_nUniqueParticleId;
@@ -2049,6 +2112,7 @@ private:
 	int m_nInitialAttributeReadMask;
 	int m_nAttributeReadMask;
 	uint64 m_nControlPointReadMask;
+	uint64 m_nControlPointNonPositionalMask;
 	Vector m_BoundingBoxMin;
 	Vector m_BoundingBoxMax;
 	char m_pszMaterialName[MAX_PATH];
@@ -2062,6 +2126,7 @@ private:
 
 	// Default attribute values
 	Color m_ConstantColor;
+	Vector m_ConstantNormal;
 	float m_flConstantRadius;
 	float m_flConstantRotation;
 	float m_flConstantRotationSpeed;
@@ -2078,6 +2143,7 @@ private:
 
 	// Is the particle system rendered on the viewmodel?
 	bool m_bViewModelEffect;
+	bool m_bScreenSpaceEffect;
 
 
 	size_t m_nContextDataSize;
@@ -2130,6 +2196,7 @@ public:
 inline CParticleSystemDefinition::CParticleSystemDefinition( void )
 {
 	m_nControlPointReadMask = 0;
+	m_nControlPointNonPositionalMask = 0;
 	m_nInitialAttributeReadMask = 0;
 	m_nPerParticleInitializedAttributeMask = 0;
 	m_nPerParticleUpdatedAttributeMask = 0;

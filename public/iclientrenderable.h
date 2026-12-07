@@ -171,7 +171,7 @@ public:
 
 	virtual bool	IgnoresZBuffer( void ) const = 0;
 
-	virtual void	ComputeFxBlendForView( int view ) = 0;
+	virtual void	ComputeFxBlendForView( int view ) {}
 };
 
 
@@ -261,7 +261,6 @@ public:
 
 	virtual void RecordToolMessage() {}
 	virtual bool IgnoresZBuffer( void ) const { return false; }
-	virtual void ComputeFxBlendForView( int view ) {}
 
 // IClientUnknown implementation.
 public:

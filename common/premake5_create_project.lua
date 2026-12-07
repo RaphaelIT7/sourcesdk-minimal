@@ -6,7 +6,7 @@ group("SourceSDK")
 		targetdir("%{prj.location}/%{cfg.architecture}/%{cfg.buildcfg}")
 		debugdir("%{prj.location}/%{cfg.architecture}/%{cfg.buildcfg}")
 		objdir("!%{prj.location}/%{cfg.architecture}/%{cfg.buildcfg}/intermediate/%{prj.name}")
-		defines({"RAD_TELEMETRY_DISABLED", "COMMON_STATIC_LIB", "GAME_DLL", "GMOD_USE_SOURCESDK", "HL2_EPISODIC"})
+		defines({"RAD_TELEMETRY_DISABLED", "COMMON_STATIC_LIB", "GAME_DLL", "HL2_DLL", "HL2MP", "GMOD_USE_SOURCESDK", "HL2_EPISODIC"})
 		externalincludedirs({
 			"../common",
 			"../public",

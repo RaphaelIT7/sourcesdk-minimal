@@ -71,7 +71,9 @@ public:
 	// returns the id of the currently selected item, -1 if nothing is selected
 	virtual int GetSelectedItemCount() const;
 	virtual int GetFirstSelectedItem() const;
+	virtual int GetSelectedItem( int nIndex ) const;
 	virtual void GetSelectedItems( CUtlVector< int >& list );
+	virtual void GetSelectedItemsForDrag( int nPrimaryDragItem, CUtlVector< int >& list );
 	virtual void GetSelectedItemData( CUtlVector< KeyValues * >& list );
 
 	// set colors for individual elments
@@ -131,6 +133,9 @@ public:
 
 	virtual int		GetPrevChildItemIndex( int itemIndex );
 	virtual int		GetNextChildItemIndex( int itemIndex );
+	virtual int		FirstItem() const;
+	virtual int		NextItem( int nItemIndex ) const;
+	virtual int		InvalidItemID() const;
 
 	virtual void PerformLayout();
 

@@ -183,6 +183,12 @@ public:
 	virtual bool	ShouldModalSubTreeReceiveMessages() const = 0;
 
 	virtual VPANEL 	GetMouseCapture() = 0;
+
+	virtual VPANEL GetMouseFocus() = 0;
+#ifndef OSX
+	virtual void PushAppModalSurface( VPANEL panel ) = 0;
+	virtual void PopAppModalSurface( VPANEL panel ) = 0;
+#endif
 };
 
 #define VGUI_INPUT_INTERFACE_VERSION "VGUI_Input005"

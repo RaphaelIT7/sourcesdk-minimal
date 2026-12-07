@@ -39,9 +39,13 @@
 #endif
 
 class CUtlBuffer;
+class CLuaObject;
+class CLuaClass;
 
 namespace vgui
 {
+
+class Frame;
 
 #if !defined( _X360 )
 #define VGUI_USEDRAGDROP 1
@@ -158,6 +162,8 @@ public:
 	Panel(Panel *parent, const char *panelName);
 	Panel(Panel *parent, const char *panelName, HScheme scheme);
 
+	virtual void GetValueForLua( char *buf, int bufLen );
+
 	virtual ~Panel();
 
 	// returns pointer to Panel's vgui VPanel interface handle
@@ -262,6 +268,7 @@ public:
 	virtual bool   IsPopup();	// has a parent, but is in it's own space
 	virtual void   GetClipRect(int &x0, int &y0, int &x1, int &y1);
 	virtual void   MoveToFront();
+	virtual void   MoveToBack();
 
 	// pin positions for auto-layout
 	enum PinCorner_e 
@@ -402,7 +409,6 @@ public:
 	virtual void OnMousePressed(MouseCode code);
 	virtual void OnMouseDoublePressed(MouseCode code);
 	virtual void OnMouseReleased(MouseCode code);
-	virtual void OnMouseMismatchedRelease( MouseCode code, Panel* pPressedPanel );
 	virtual void OnMouseWheeled(int delta);
 
 	// Trip pressing (e.g., select all text in a TextEntry) requires this to be enabled
@@ -672,7 +678,6 @@ protected:
 	virtual void PaintTraverse(bool Repaint, bool allowForce = true);
 
 protected:
-	virtual void OnChildSettingsApplied( KeyValues *pInResourceData, Panel *pChild );
 
 	MESSAGE_FUNC_ENUM_ENUM( OnRequestFocus, "OnRequestFocus", VPANEL, subFocus, VPANEL, defaultPanel);
 	MESSAGE_FUNC_INT_INT( OnScreenSizeChanged, "OnScreenSizeChanged", oldwide, oldtall );
@@ -812,6 +817,36 @@ private:
 	MESSAGE_FUNC( InternalMove, "Move" );
 	virtual void InternalFocusChanged(bool lost);	// called when the focus gets changed
 
+public:
+	virtual void PaintAt( int x, int y );
+	virtual void PaintTraversePublic( bool forceRepaint, bool allowForce );
+	virtual void SetDrawOverlay( bool bDrawOverlay );
+	virtual void GetSizerMinimumSize( int &wide, int &tall );
+	virtual void GetSizerClientArea( int &x, int &y, int &wide, int &tall );
+	virtual bool IsMarkedForDeletion();
+	virtual void SetText( const char *text );
+	virtual void GetText( char *buf, int bufLen );
+	virtual bool IsPaintedManually();
+	virtual void SetPaintManually( bool bPaintManually );
+	virtual void DoModal( Frame *pFrame );
+	virtual void SetCommand( const char *command );
+	virtual bool IsMenu();
+	virtual CLuaObject *GetTable();
+	virtual bool HasTable();
+	virtual int GetCaretPos();
+	virtual void SetCaretPos( int pos );
+	virtual void PushForLua( CLuaClass *pClass );
+	virtual void OnActivate();
+	virtual void OnDeactivate();
+	virtual void OnBoundsChanged();
+	virtual void OnChildBoundsChanged();
+	virtual void SetWorldClicker( bool bWorldClicker );
+	virtual bool IsWorldClicker();
+	virtual void FreeLua();
+	virtual void FreeLuaRecursive();
+
+private:
+
 	void PreparePanelMap( PanelMap_t *panelMap );
 
 	bool InternalRequestInfo( PanelAnimationMap *map, KeyValues *outputData );
@@ -940,6 +975,33 @@ private:
 	//=============================================================================
 	// HPE_END
 	//=============================================================================	
+	int _offset296;
+	void *m_pLuaTable;
+	void *m_pLuaRef;
+	float m_flCustomAlpha;
+	int _offset312;
+	bool _offset316;
+	bool _offset317;
+	bool _offset318;
+	bool _offset319;
+	short _offset320;
+	void *m_pLuaAnimationThink;
+	void *m_pLuaThink;
+	void *m_pLuaPaint;
+	void *m_pLuaPaintOver;
+	void *m_pLuaOnChildRemoved;
+	void *m_pLuaOnChildAdded;
+	void *m_pLuaSelf;
+	int _offset352;
+	int _offset356;
+	int _offset360;
+	int _offset364;
+	int _offset368;
+	int _offset372;
+	int _offset376;
+	int _offset380;
+	int _offset384;
+	short _offset388;
 	friend class BuildGroup;
 	friend class BuildModeDialog;
 	friend class PHandle;

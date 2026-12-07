@@ -33,14 +33,14 @@ public:
 	virtual bool StartObserverMode( int mode );
 	virtual CBaseEntity* EntSelectSpawnPoint( void );
 	virtual bool GetInVehicle( IServerVehicle *pVehicle, int nRole );
-	virtual bool BumpWeapon( CBaseCombatWeapon *pWeapon );
+	virtual bool BumpWeapon( CBaseCombatWeapon *pWeapon, bool bCheckVisible );
 	virtual void PlayerUse( void );
 	virtual CBaseEntity *FindUseEntity( void );
 	virtual void PickupObject ( CBaseEntity *pObject, bool bLimitMassAndSize );
 	virtual void PlayerRunCommand( CUserCmd *ucmd, IMoveHelper *moveHelper );
 
 	virtual void OnPlayerSay( const char* );
-	virtual float RestrictPlayerPitch();
+	virtual bool RestrictPlayerPitch();
 	virtual bool CanAttack();
 	virtual int GetMaxArmor();
 

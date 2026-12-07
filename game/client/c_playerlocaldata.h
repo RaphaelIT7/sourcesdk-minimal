@@ -63,8 +63,8 @@ public:
 	bool					m_bDrawViewmodel;
 	bool					m_bWearingSuit;
 	bool					m_bPoisoned;
-	float					m_flStepSize;
 	bool					m_bAllowAutoMovement;
+	float					m_flStepSize;
 
 	// 3d skybox
 	sky3dparams_t			m_skybox3d;
@@ -74,6 +74,14 @@ public:
 	audioparams_t			m_audio;
 
 	bool					m_bSlowMovement;
+	bool					m_bDuckToggled;
+	float					m_fSprintSpeed;
+	float					m_fWalkSpeed;
+	float					m_fSlowWalkSpeed;
+	float					m_fLadderSpeed;
+	float					m_fCrouchedWalkSpeed;
+	float					m_fDuckSpeed;
+	float					m_fUnDuckSpeed;
 
 };
 

@@ -90,6 +90,7 @@ public:
 	int				m_DistMax;
 
 	float			m_FallSpeed;	// extra 'gravity'
+	bool			m_bAffectedByWind;
 
 
 public:

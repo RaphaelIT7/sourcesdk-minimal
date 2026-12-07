@@ -38,7 +38,7 @@ public:
 	void			CheckForLayerChanges( CStudioHdr *hdr, float currentTime );
 
 	// model specific
-	virtual void	AccumulateLayers( IBoneSetup &boneSetup, Vector pos[], Quaternion q[], float currentTime );
+	virtual void	AccumulateLayers( IBoneSetup &boneSetup, Vector pos[], Quaternion q[], double currentTime );
 	virtual void DoAnimationEvents( CStudioHdr *pStudioHdr );
 
 	enum
@@ -51,6 +51,7 @@ public:
 	CUtlVector < CInterpolatedVar< C_AnimationLayer > >	m_iv_AnimOverlay;
 
 	float m_flOverlayPrevEventCycle[ MAX_OVERLAYS ];
+	bool m_bOverlayStateValid;
 
 private:
 	C_BaseAnimatingOverlay( const C_BaseAnimatingOverlay & ); // not defined, not accessible

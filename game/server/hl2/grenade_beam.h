@@ -34,7 +34,7 @@ public:
 	void			Spawn( void );
 	void 			ChaserThink();
 
-	CGrenadeBeam*	m_pTarget;
+	CHandle<CGrenadeBeam>	m_pTarget;
 };
 
 class CGrenadeBeam : public CBaseGrenade
@@ -68,7 +68,7 @@ public:
 	EHANDLE		m_hBeamChaser;
 	int			m_nNumHits;
 	Vector		m_pHitLocation[GRENADEBEAM_MAXHITS];
-	CBeam*		m_pBeam[GRENADEBEAM_MAXBEAMS];
+	CHandle<CBeam>	m_pBeam[GRENADEBEAM_MAXBEAMS];
 };
 
 #endif	//GRENADEBEAM_H

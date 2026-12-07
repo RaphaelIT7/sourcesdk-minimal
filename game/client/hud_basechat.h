@@ -273,9 +273,9 @@ public:
 	float					m_flHistoryIdleTime;
 
 	virtual void			MsgFunc_SayText( bf_read &msg );
-	virtual void			MsgFunc_SayText2( bf_read &msg );
+	void				MsgFunc_SayText2( bf_read &msg );
 	virtual void			MsgFunc_TextMsg( bf_read &msg );
-	virtual void			MsgFunc_VoiceSubtitle( bf_read &msg );
+	void				MsgFunc_VoiceSubtitle( bf_read &msg );
 
 	
 	CBaseHudChatInputLine	*GetChatInput( void ) { return m_pChatInput; }
@@ -292,6 +292,8 @@ public:
 	virtual int		GetFilterForString( const char *pString );
 
 	virtual const char *GetDisplayedSubtitlePlayerName( int clientIndex );
+
+	virtual void OnKeyCodeTyped( vgui::KeyCode code );
 
 	bool			IsVoiceSubtitle( void ) { return m_bEnteringVoice; }
 	void			SetVoiceSubtitleState( bool bState ) { m_bEnteringVoice = bState; }
@@ -378,6 +380,8 @@ public:
 			BaseClass::OnKeyCodeTyped( code );
 		}
 	}
+
+	virtual void LuaTextUpdated();
 
 private:
 	vgui::Panel *m_pHudChat;

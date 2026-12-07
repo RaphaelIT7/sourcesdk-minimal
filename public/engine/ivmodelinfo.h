@@ -203,7 +203,7 @@ public:
 	virtual void					UnregisterModelLoadCallback( int modelindex, IModelLoadCallback* pCallback ) = 0;
 
 	virtual int						GetBrushSurfaceCount( const model_t *model ) const = 0;
-	virtual bool					GetBrushSurfaces( const model_t *model, int *pSurfaceIndices, unsigned int nSurfaceCount ) const = 0;
+	virtual bool					GetBrushSurfaces( const model_t *model, int *pSurfaceIndices, size_t nSurfaceCount ) const = 0;
 	virtual unsigned short			*GetSurfaceVertexIndices( int surfaceIndex ) const = 0;
 	virtual Vector					*GetSurfaceVertices( int surfaceIndex, int &nVertexCount ) const = 0;
 	virtual IMaterial				*GetSurfaceMaterial( int surfaceIndex ) const = 0;

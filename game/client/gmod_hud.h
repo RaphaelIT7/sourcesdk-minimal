@@ -1,25 +1,19 @@
 #pragma once
 
-#include "hud.h"
+#include "hudelement.h"
+#include <vgui_controls/Panel.h>
 
-class PanelAnimationMap;
-
-namespace vgui
+class CHudGMod : public CHudElement, public vgui::Panel
 {
-	class PanelMessageMap;
-	class PanelKeyBindingMap;
-}
+	DECLARE_CLASS_SIMPLE( CHudGMod, vgui::Panel );
 
-abstract_class CHudGMod : public CHudElement
-{
 public:
+	CHudGMod( const char *pElementName );
+
 	virtual void Init();
 	virtual void VidInit();
 	virtual void Reset();
 
-	virtual vgui::PanelMessageMap *GetMessageMap();
-	virtual PanelAnimationMap *GetAnimMap();
-	virtual vgui::PanelKeyBindingMap *GetKBMap();
 	virtual void OnThink();
 	virtual void Paint();
 	virtual void PaintBackground();

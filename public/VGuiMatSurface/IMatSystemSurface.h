@@ -47,6 +47,11 @@ typedef void (*PlaySoundFunc_t)(const char *pFileName);
 class IMatSystemSurface : public vgui::ISurface
 {
 public:
+	virtual void GetClippingRect( int &left, int &top, int &right, int &bottom, bool &bClippingDisabled ) = 0;  // <<<<< NOTE: output flag is *disabled* state, not enabled, to match the rest of the interface
+#ifdef _WIN32
+	virtual void GMOD_DrawTexturedRectUV( int x0, int y0, int x1, int y1, float u0, float v0, float u1, float v1 ) = 0;
+#endif
+
 	// Hook needed to get input to work.
 	// If the app drives the input (like the engine needs to do for VCR mode), 
 	// it can set bLetAppDriveInput to true and call HandleInputEvent for the input events.
@@ -65,7 +70,6 @@ public:
 	// method of a panel. Use it to disable clipping for the rendering
 	// of this panel.
 	virtual void DisableClipping( bool bDisable ) = 0;
-	virtual void GetClippingRect( int &left, int &top, int &right, int &bottom, bool &bClippingDisabled ) = 0;  // <<<<< NOTE: output flag is *disabled* state, not enabled, to match the rest of the interface
 	virtual void SetClippingRect( int left, int top, int right, int bottom ) = 0;
 
 	// Prevents vgui from changing the cursor
@@ -105,9 +109,6 @@ public:
 
 	// Gets a material bound to a surface texture ID
 	virtual IMaterial *DrawGetTextureMaterial( int id ) = 0;
-
-	// get texture id for a texture
-	virtual int  DrawGetTextureId( ITexture *pTexture ) = 0;
 };
 
 

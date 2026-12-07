@@ -142,7 +142,7 @@ public:
 	virtual void DrawFilledRectArray( IntRect *pRects, int numRects ) = 0;
 	virtual void DrawOutlinedRect(int x0, int y0, int x1, int y1) = 0;
 
-	virtual void DrawLine(int x0, int y0, int x1, int y1) = 0;
+	virtual void DrawLine( float x0, float y0, float x1, float y1 ) = 0;
 	virtual void DrawPolyLine(int *px, int *py, int numPoints) = 0;
 
 	virtual void DrawSetTextFont(HFont font) = 0;
@@ -342,7 +342,7 @@ public:
 	virtual void SetPanelForInput( VPANEL vpanel ) = 0;
 	virtual void DrawFilledRectFastFade( int x0, int y0, int x1, int y1, int fadeStartPt, int fadeEndPt, unsigned int alpha0, unsigned int alpha1, bool bHorizontal ) = 0;
 	virtual void DrawFilledRectFade( int x0, int y0, int x1, int y1, unsigned int alpha0, unsigned int alpha1, bool bHorizontal ) = 0;
-	virtual void DrawSetTextureRGBAEx(int id, const unsigned char *rgba, int wide, int tall, ImageFormat imageFormat ) = 0;
+	virtual void DrawSetTextureRGBAEx(int id, const unsigned char *rgba, int wide, int tall, ImageFormat imageFormat, int nFlags = 0 ) = 0;
 	virtual void DrawSetTextScale(float sx, float sy) = 0;
 	virtual bool SetBitmapFontGlyphSet(HFont font, const char *windowsFontName, float scalex, float scaley, int flags) = 0;
 	// adds a bitmap font file
@@ -400,6 +400,8 @@ public:
 	virtual void GMOD_GetTextSize(HFont font, const wchar_t *text, int &wide, int &tall) = 0;
 	virtual Color GMOD_DrawGetColor() = 0;
 	virtual Color GMOD_DrawGetTextColor() = 0;
+	virtual void GMOD_FreeFontMaterials() = 0;
+	virtual void GMOD_GetPanelTranslation( int &x, int &y ) = 0;
 
 	// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 	// !! WARNING! YOU MUST NOT ADD YOUR NEW METHOD HERE OR YOU WILL BREAK MODS !!

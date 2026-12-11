@@ -1093,3 +1093,14 @@ void Button::SizeToContents()
 	GetContentSize(wide, tall);
 	SetSize(wide + Label::Content, tall + Label::Content);
 }
+
+//-----------------------------------------------------------------------------
+// Garry's Mod's additions, as stand-ins
+//-----------------------------------------------------------------------------
+void Button::SetSelectedCheckFunc( bool (*pFunc)( Panel * ) )
+{
+}
+
+void Button::SetImage( const char *pImage )
+{
+}

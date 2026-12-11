@@ -1130,15 +1130,6 @@ void Panel::Think()
 	OnThink();
 }
 
-void Panel::OnChildSettingsApplied( KeyValues *pInResourceData, Panel *pChild  )
-{
-	Panel* pParent = GetParent();
-	if( pParent )
-	{
-		pParent->OnChildSettingsApplied( pInResourceData, pChild );
-	}
-}
-
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
@@ -1552,6 +1543,152 @@ void Panel::MoveToFront(void)
 	{
 		ipanel()->MoveToFront(GetVPanel());
 	}
+}
+
+//-----------------------------------------------------------------------------
+// Purpose: Moves the panel to the back of the z-order
+//-----------------------------------------------------------------------------
+void Panel::MoveToBack()
+{
+	if (IsPopup())
+	{
+		surface()->MovePopupToBack(GetVPanel());
+	}
+	else
+	{
+		ipanel()->MoveToBack(GetVPanel());
+	}
+}
+
+//-----------------------------------------------------------------------------
+// Garry's Mod's additions. These are stand-ins: they keep to what the 2013 Panel
+// can do and have no Lua behind them
+//-----------------------------------------------------------------------------
+void Panel::GetValueForLua( char *buf, int bufLen )
+{
+	if ( bufLen > 0 )
+	{
+		buf[0] = 0;
+	}
+}
+
+void Panel::PaintAt( int x, int y )
+{
+}
+
+void Panel::PaintTraversePublic( bool forceRepaint, bool allowForce )
+{
+	PaintTraverse( forceRepaint, allowForce );
+}
+
+void Panel::SetDrawOverlay( bool bDrawOverlay )
+{
+}
+
+void Panel::GetSizerMinimumSize( int &wide, int &tall )
+{
+	GetMinimumSize( wide, tall );
+}
+
+void Panel::GetSizerClientArea( int &x, int &y, int &wide, int &tall )
+{
+	x = y = 0;
+	GetSize( wide, tall );
+}
+
+bool Panel::IsMarkedForDeletion()
+{
+	return _flags.IsFlagSet( MARKED_FOR_DELETION );
+}
+
+void Panel::SetText( const char *text )
+{
+}
+
+void Panel::GetText( char *buf, int bufLen )
+{
+	if ( bufLen > 0 )
+	{
+		buf[0] = 0;
+	}
+}
+
+bool Panel::IsPaintedManually()
+{
+	return false;
+}
+
+void Panel::SetPaintManually( bool bPaintManually )
+{
+}
+
+void Panel::DoModal( Frame *pFrame )
+{
+}
+
+void Panel::SetCommand( const char *command )
+{
+}
+
+bool Panel::IsMenu()
+{
+	return false;
+}
+
+CLuaObject *Panel::GetTable()
+{
+	return NULL;
+}
+
+bool Panel::HasTable()
+{
+	return false;
+}
+
+int Panel::GetCaretPos()
+{
+	return 0;
+}
+
+void Panel::SetCaretPos( int pos )
+{
+}
+
+void Panel::PushForLua( CLuaClass *pClass )
+{
+}
+
+void Panel::OnActivate()
+{
+}
+
+void Panel::OnDeactivate()
+{
+}
+
+void Panel::OnBoundsChanged()
+{
+}
+
+void Panel::OnChildBoundsChanged()
+{
+}
+
+void Panel::SetWorldClicker( bool bWorldClicker )
+{
+}
+
+bool Panel::IsWorldClicker()
+{
+	return false;
+}
+
+void Panel::FreeLua()
+{
+}
+
+void Panel::FreeLuaRecursive()
+{
 }
 
 //-----------------------------------------------------------------------------
@@ -3054,10 +3191,6 @@ void Panel::OnMouseTriplePressed(MouseCode code)
 }
 
 void Panel::OnMouseReleased(MouseCode code)
-{
-}
-
-void Panel::OnMouseMismatchedRelease( MouseCode code, Panel* pPressedPanel )
 {
 }
 
@@ -4834,8 +4967,6 @@ void Panel::ApplySettings(KeyValues *inResourceData)
 	{
 		SetKeyBoardInputEnabled( atoi( pKeyboardInputEnabled ) );
 	}
-
-	OnChildSettingsApplied( inResourceData, this );
 }
 
 //-----------------------------------------------------------------------------

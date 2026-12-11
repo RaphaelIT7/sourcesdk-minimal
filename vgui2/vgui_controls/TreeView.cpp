@@ -2595,6 +2595,44 @@ int TreeView::GetSelectedItemCount() const
 	return m_SelectedItems.Count();
 }
 
+int TreeView::GetSelectedItem( int nIndex ) const
+{
+	if ( nIndex < 0 || nIndex >= m_SelectedItems.Count() )
+		return -1;
+	return m_SelectedItems[ nIndex ]->m_ItemIndex;
+}
+
+void TreeView::GetSelectedItemsForDrag( int nPrimaryDragItem, CUtlVector< int >& list )
+{
+	list.RemoveAll();
+	list.AddToTail( nPrimaryDragItem );
+
+	int c = m_SelectedItems.Count();
+	for ( int i = 0 ; i < c; ++i )
+	{
+		int nItemIndex = m_SelectedItems[ i ]->m_ItemIndex;
+		if ( nItemIndex != nPrimaryDragItem )
+		{
+			list.AddToTail( nItemIndex );
+		}
+	}
+}
+
+int TreeView::FirstItem() const
+{
+	return m_NodeList.Head();
+}
+
+int TreeView::NextItem( int nItemIndex ) const
+{
+	return m_NodeList.Next( nItemIndex );
+}
+
+int TreeView::InvalidItemID() const
+{
+	return m_NodeList.InvalidIndex();
+}
+
 //-----------------------------------------------------------------------------
 // Purpose: 
 // Input  :  - 

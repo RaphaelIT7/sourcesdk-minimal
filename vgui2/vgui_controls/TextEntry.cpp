@@ -4277,3 +4277,15 @@ void TextEntry::SetUseFallbackFont( bool bState, HFont hFallback )
 	m_bUseFallbackFont = bState;
 	m_hFallbackFont = hFallback;
 }
+
+//-----------------------------------------------------------------------------
+// Garry's Mod's additions, as stand-ins
+//-----------------------------------------------------------------------------
+HFont TextEntry::GetFont()
+{
+	return _font;
+}
+
+void TextEntry::DrawTextEntryText( Color textColor, Color selectionColor, Color cursorColor )
+{
+}

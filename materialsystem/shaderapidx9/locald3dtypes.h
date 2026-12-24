@@ -113,8 +113,11 @@ typedef void *HardwareShader_t;
 //-----------------------------------------------------------------------------
 // The vertex and pixel shader type
 //-----------------------------------------------------------------------------
-typedef int VertexShader_t;
-typedef int PixelShader_t;	
+#include <stdint.h>
+
+// lookup dict indices, which are element addresses on 64 bit
+typedef intptr_t VertexShader_t;
+typedef intptr_t PixelShader_t;	
 
 //-----------------------------------------------------------------------------
 // Bitpattern for an invalid shader

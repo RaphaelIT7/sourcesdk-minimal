@@ -616,6 +616,9 @@ public:
 	virtual void GMOD_ForceFilterMode( bool forceFilter, int filterType ) = 0;
 	virtual void OverrideBlend( bool bOverrideEnable, bool bUseSeparateAlpha, int iSrcBlend, int iDestBlend, int iBlendFunc ) = 0;
 	virtual void OverrideBlendSeparateAlpha( bool bOverrideEnable, bool bUseSeparateAlpha, int iSrcBlend, int iDestBlend, int iBlendFunc ) = 0;
+
+	// render.GetFogMaxDensity
+	virtual float GetFogMaxDensity() = 0;
 };
 
 

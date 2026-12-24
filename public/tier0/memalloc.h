@@ -337,7 +337,7 @@ inline size_t MemAlloc_GetSizeAligned( void *pMemBlock )
 #define MemAlloc_RegisterAllocation( pFileName, nLine, nLogicalSize, nActualSize, nTime ) g_pMemAlloc->RegisterAllocation( pFileName, nLine, nLogicalSize, nActualSize, nTime )
 #define MemAlloc_RegisterDeallocation( pFileName, nLine, nLogicalSize, nActualSize, nTime ) g_pMemAlloc->RegisterDeallocation( pFileName, nLine, nLogicalSize, nActualSize, nTime )
 #else
-#define MEM_ALLOC_CREDIT_(tag)	((void)tag)
+#define MEM_ALLOC_CREDIT_(tag)	((void)(tag))
 #define MemAlloc_PushAllocDbgInfo( pszFile, line ) ((void)pszFile, (void)line)
 #define MemAlloc_PopAllocDbgInfo() ((void)0)
 #define MemAlloc_RegisterAllocation( pFileName, nLine, nLogicalSize, nActualSize, nTime ) ((void)pFileName, (void)nLine, (void)nLogicalSize, (void)nActualSize, (void)nTime)

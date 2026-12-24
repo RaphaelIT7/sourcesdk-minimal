@@ -16,6 +16,7 @@ group("SourceSDK")
 		})
 		files({
 			"tier2.cpp",
+			"meshutils.cpp",
 		})
 		vpaths({["Source files/*"] = "*.cpp"})
 
